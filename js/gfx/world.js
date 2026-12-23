@@ -9,7 +9,7 @@ import { buildDragon } from './dragon.js';
 import { buildBridge, buildCrew, SEATS } from './bridge.js';
 import { SECTOR, ELEMENTS, BY_ID } from '../data.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), R = (a, b) => a + Math.random() * (b - a), lerp = (a, b, k) => a + (b - a) * k, cl = (v, a, b) => Math.min(b, Math.max(a, v));
-const PICK = { scrap: '#ffc65a', torp: '#ff8a4a', cool: '#6fe6ff', patch: '#6dff8a', cache: '#d58bff' };
+const PICK = { scrap: '#ffc65a', torp: '#ff8a4a', patch: '#6dff8a', cache: '#d58bff' };
 export const PICK_COLOR = PICK;
 
 function sky(sec) {
@@ -138,7 +138,8 @@ export class World {
     const p = this.streak.geometry.attributes.position.array; for (let i = 0; i < this.dust.length; i++) { const d = this.dust[i]; d[2] += spd * dt; if (d[2] > 20) { d[0] = this.pos.x + R(-70, 70); d[1] = this.pos.y + R(-45, 45); d[2] = -260; } const near = !chase && d[2] > -9 && Math.hypot(d[0] - this.pos.x, d[1] - this.pos.y) < 8; p.set(near ? [0, 0, 99, 0, 0, 99] : [d[0], d[1], d[2], d[0], d[1], d[2] - spd * .022], i * 6); } this.streak.geometry.attributes.position.needsUpdate = true;
     // camera
     this.trauma = Math.max(0, this.trauma - dt * 1.3); const q = this.trauma ** 2, sx = Math.sin(t * 47) * q, sy = Math.sin(t * 39 + 2) * q; this.cam.up.set(0, 1, 0);
-    if (chase) { const win = S.phase === 'win' || S.phase === 'lose', a = win ? (S.endT || 0) * .22 : 0, want = V(this.pos.x * .88 + Math.sin(a) * 16, this.pos.y * .85 + (win ? 4.2 : 6.6), Math.cos(a) * 16); this.cp = this.cp && this.wasChase ? this.cp.lerp(want, 1 - Math.exp(-dt * 9)) : want; this.cam.position.copy(this.cp).add(V(sx, sy, 0)); const l = win ? this.pos.clone().lerp(this.dpos, .1) : V(this.pos.x * .7 + this.look.x * 9, this.pos.y * .6 + 3.4 + this.look.y * 6, -40); this.cam.lookAt(l); this.cam.rotateZ(-this.vel.x * .002 + sx * .05); this.setFov(this.cam.aspect > 1 ? 62 : 80); }
+    if (this.film) { const F = this.film, e = V(F.eye.x, F.eye.y, F.eye.z), l = V(F.look.x, F.look.y, F.look.z); if (F.in) { this.rig.updateMatrixWorld(); this.rig.localToWorld(e); this.rig.localToWorld(l); } this.cam.position.copy(e).add(V(sx * (F.in ? .1 : 1), sy * (F.in ? .1 : 1), 0)); this.cam.lookAt(l); this.setFov(this.cam.aspect > 1 ? 55 : 82); this.cp = null; }
+    else if (chase) { const win = S.phase === 'win' || S.phase === 'lose', a = win ? (S.endT || 0) * .22 : 0, want = V(this.pos.x * .88 + Math.sin(a) * 16, this.pos.y * .85 + (win ? 4.2 : 6.6), Math.cos(a) * 16); this.cp = this.cp && this.wasChase ? this.cp.lerp(want, 1 - Math.exp(-dt * 9)) : want; this.cam.position.copy(this.cp).add(V(sx, sy, 0)); const l = win ? this.pos.clone().lerp(this.dpos, .1) : V(this.pos.x * .7 + this.look.x * 9, this.pos.y * .6 + 3.4 + this.look.y * 6, -40); this.cam.lookAt(l); this.cam.rotateZ(-this.vel.x * .002 + sx * .05); this.setFov(this.cam.aspect > 1 ? 62 : 80); }
     else { const eye = SEATS[this.me || 'captain'].eye; this.rig.updateMatrixWorld(); this.cam.position.copy(this.rig.localToWorld(V(eye[0] + sx * .12, eye[1] + sy * .12 + Math.sin(t * 1.3) * .006, eye[2]))); const wide = this.me === 'gunner' ? .42 : .3; this.cam.quaternion.copy(this.rig.quaternion).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-.02 + this.look.y * (wide * .6) + sy * .03, -this.look.x * wide - (this.me === 'engineer' ? .22 : this.me === 'pilot' ? .1 : this.me === 'gunner' ? -.1 : 0), sx * .04 + spin * .16, 'YXZ'))); this.setFov(this.cam.aspect > 1 ? 68 : 84); }
     this.wasChase = chase; this.cam.updateMatrixWorld();
   }

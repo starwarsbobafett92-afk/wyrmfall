@@ -24,15 +24,15 @@ const VOICE = {
 };
 // Event -> the station that comments on it, and what they say.
 const CALLS = {
-  begin: ['captain', ['Stations, everyone. Here it comes.', 'Eyes up, crew!']], weak: ['captain', ['Weak point marked. Weapons, hit the gold gem!']], overheat: ['gunner', ['Guns are cooking!', 'Overheated. Give me a second.']],
-  sysdown: ['engineer', ['Something broke. Welding now.', 'I felt that one in the wiring.']], match: ['engineer', ['Polarity matched, shields are eating it.']], dodge: ['pilot', ['Missed us!', 'Too slow, dragon.']],
-  stun: ['gunner', ['It\'s stunned! Unloading everything!']], found: ['captain', ['Cache on the scope. Violet crystal, dead ahead.']], strikeReady: ['engineer', ['Nova shot charging. Everyone in!']], melt: ['engineer', ['The core! The core! It\'s fine. Mostly fine.']], stage: ['captain', ['It\'s getting angry. Stay sharp.']],
+  begin: ['captain', ['Stations, everyone. Here it comes.', 'Eyes up, crew!']], weak: ['captain', ['Weak point marked. Weapons, hit the gold gem!']], overheat: ['gunner', ['Guns are too hot! Give me a second.']],
+  sysdown: ['engineer', ['Something broke. Welding now.', 'I felt that one in the wiring.']], match: ['engineer', ['Colours match! The shields are holding.']], dodge: ['pilot', ['Missed us!', 'Too slow, dragon.']],
+  stun: ['gunner', ['It\'s stunned! Unloading everything!']], found: ['captain', ['Loot ahead! Grab the violet crystal.']], strikeReady: ['engineer', ['Crew Strike charging. Everyone in!']], stage: ['captain', ['It\'s getting angry. Stay sharp.']],
 };
 const any = a => a[Math.floor(Math.random() * a.length)];
 export function reaction(e, players, sim) {
   const npc = players.filter(p => p.npc); if (!npc.length) return null;
   if (e.k === 'win' || e.k === 'lose') { const p = any(npc); return { p, m: any(VOICE[e.k][p.voice]), force: true }; }
-  if (e.k === 'relay' && e.v === 'lane' && sim.S.threat) { const p = npc.find(x => x.role === 'captain'), go = { L: 'port side! Go starboard!', R: 'starboard side! Go port!', U: 'high! Dive!', D: 'low! Climb!', C: 'down the middle! Break wide!' }[sim.S.threat.lane]; return p && go && { p, m: (sim.S.threat.a === 'charge' ? 'It\'s charging ' : 'Breath ') + go, force: true }; }
+  if (e.k === 'relay' && sim.S.threat?.lane) { const p = npc.find(x => x.role === 'captain'), go = { L: 'left! Go right!', R: 'right! Go left!', U: 'high! Go down!', D: 'low! Go up!', C: 'down the middle! Go wide!' }[sim.S.threat.lane]; return p && go && { p, m: (sim.S.threat.a === 'charge' ? 'It\'s charging ' : 'Fire coming ') + go, force: true }; }
   const c = CALLS[e.k], p = c && npc.find(x => x.role === c[0]); return p ? { p, m: any(c[1]) } : null;
 }
 export function reply(text, players) { const npc = players.filter(p => p.npc); if (!npc.length) return null; const named = npc.find(p => text.toLowerCase().includes(p.name.toLowerCase())), p = named || any(npc), k = /\b(hi|hey|hello|yo)\b/i.test(text) ? 'hi' : /\b(thanks|thank you|ty|nice|good job|gg)\b/i.test(text) ? 'thanks' : 'other'; return { p, m: any(VOICE[k][p.voice]) }; }

@@ -3,11 +3,24 @@
 
 export const ROLES = ['pilot', 'gunner', 'engineer', 'captain'];
 export const ROLE_INFO = {
-  pilot:    { name: 'Helm',        key: '1', icon: '◈', color: '#5ad1ff', blurb: 'Fly the ship. Dodge breath, rocks and claws, and scoop up salvage.' },
-  gunner:   { name: 'Weapons',     key: '2', icon: '✛', color: '#ff7a5a', blurb: 'Aim the guns. Hit exposed weak points and vent heat on the beat.' },
-  engineer: { name: 'Power',       key: '3', icon: '⌁', color: '#ffd05a', blurb: 'Split reactor power, match shield polarity, repair what breaks.' },
-  captain:  { name: 'Command',     key: '4', icon: '✦', color: '#9dff8a', blurb: 'Read the threat scope, warn the crew, scan for weak points, call allies.' },
+  pilot:    { name: 'Pilot',       key: '1', icon: '◈', color: '#5ad1ff', blurb: 'Fly the ship and dodge attacks.' },
+  gunner:   { name: 'Gunner',      key: '2', icon: '✛', color: '#ff7a5a', blurb: 'Aim and shoot the dragon.' },
+  engineer: { name: 'Engineer',    key: '3', icon: '⌁', color: '#ffd05a', blurb: 'Repair the ship and power it up.' },
+  captain:  { name: 'Captain',     key: '4', icon: '✦', color: '#9dff8a', blurb: 'Find weak points and warn the crew.' },
 };
+// What each station does with the shared controls: [control, what it does, the lesson that adds it].
+export const CONTROLS = {
+  pilot:    [['move', 'Fly the ship', 0], ['a', 'Roll. Nothing can hit you while rolling', 0]],
+  gunner:   [['move', 'Aim, or use the mouse', 0], ['a', 'Shoot, or left click', 0], ['b', 'Torpedo, or right click. Big damage', 1]],
+  engineer: [['lr', 'Pick a ship part', 0], ['a', 'Hold to repair it', 0], ['b', 'Send extra power to it', 1], ['ud', 'Change the shield colour', 2]],
+  captain:  [['move', 'Put the ring on the gold dot to find a weak point', 0], ['a', 'Warn the crew when an attack is coming', 0], ['b', 'Call for help when the bar is full', 1], ['move', 'Copy the dragon’s tune to stop its roar', 3]],
+};
+export const LESSONS = [
+  { title: 'The basics', text: 'Learn one job. The dragon goes easy on you.' },
+  { title: 'Your second button', text: 'Every station gets one more tool. The dragon learns to charge and throw rocks.' },
+  { title: 'Working together', text: 'Shield colours block attacks, and a full Crew Strike bar fires a giant blast.' },
+  { title: 'The full hunt', text: 'The dragon can now roar, grab the ship and charge up a nova.' },
+];
 
 export const RARITY = {
   common:    { name: 'Common',    color: '#a9b8c6', w: 46, dust: 5,   craft: 40,  price: 250 },
@@ -19,15 +32,15 @@ export const RARITY = {
 export const RAR_ORDER = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
 
 export const ELEMENTS = {
-  ember: { name: 'Ember', color: '#ff6a2a', glyph: '▲' },
-  void:  { name: 'Void',  color: '#b05cff', glyph: '●' },
-  storm: { name: 'Storm', color: '#4fe3ff', glyph: '◆' },
+  ember: { name: 'Orange', color: '#ff6a2a', glyph: '▲' },
+  void:  { name: 'Purple', color: '#b05cff', glyph: '●' },
+  storm: { name: 'Blue',  color: '#4fe3ff', glyph: '◆' },
 };
 export const SYSTEMS = {
-  eng: { name: 'Engines', hint: 'speed and dodge recharge' },
-  shd: { name: 'Shields', hint: 'shield regeneration' },
-  wpn: { name: 'Weapons', hint: 'damage and gun cooling' },
-  sen: { name: 'Sensors', hint: 'warning time, scans and torpedo lock' },
+  eng: { name: 'Engines', hint: 'Fly and roll faster' },
+  shd: { name: 'Shields', hint: 'Shields refill faster' },
+  wpn: { name: 'Guns', hint: 'Hit harder' },
+  sen: { name: 'Scanner', hint: 'Find weak points faster' },
 };
 
 const ITEMS_LIST = [];
@@ -35,8 +48,12 @@ const add = (cat, rows) => rows.forEach(r => ITEMS_LIST.push({ cat, ...r }));
 
 // ---------- SHIP MODULES: each changes stats AND the 3D model / bridge ----------
 export const SLOTS = {
-  frame:   'Hull frame', engine: 'Engines', weapon: 'Main guns', heavy: 'Torpedo bay',
-  shield:  'Shield emitter', sensor: 'Sensor array', core: 'Command core', reactor: 'Reactor',
+  frame:   'Hull', engine: 'Engines', weapon: 'Guns', heavy: 'Torpedoes',
+  shield:  'Shields', sensor: 'Scanner', core: 'Captain’s seat', reactor: 'Reactor',
+};
+export const SLOT_HELP = {
+  frame: 'How much damage the ship can take', engine: 'How fast the ship flies and rolls', weapon: 'How hard the guns hit', heavy: 'How big the torpedo blasts are',
+  shield: 'How much the shields can soak up', sensor: 'How fast the captain finds weak points', core: 'How soon the captain can call for help', reactor: 'How strong every ship part is',
 };
 const mod = (slot, rows) => rows.forEach(r => ITEMS_LIST.push({ cat: 'module', slot, ...r }));
 mod('frame', [
@@ -82,12 +99,12 @@ mod('sensor', [
 mod('core', [
   { id: 'co_basic', name: 'Officer\'s Seat',  rar: 'common',   s: {}, desc: 'One chair and a lot of responsibility.' },
   { id: 'co_tac',   name: 'Tactical Table',   rar: 'uncommon', s: { warn: .8, resolve: .1 }, desc: 'Adds a holo-table to the bridge. Longer warnings.' },
-  { id: 'co_choir', name: 'Choir Resonator',  rar: 'rare',     s: { song: 1, resolve: .15 }, desc: 'Crystal pipes. Counter-songs need one fewer note.' },
-  { id: 'co_link',  name: 'Crewlink Nexus',   rar: 'epic',     s: { sync: .3, resolve: .15 }, desc: 'Light threads join every station. Sync builds faster.' },
+  { id: 'co_choir', name: 'Choir Resonator',  rar: 'rare',     s: { song: 1, resolve: .15 }, desc: 'Crystal pipes. Roar tunes are one note shorter.' },
+  { id: 'co_link',  name: 'Crewlink Nexus',   rar: 'epic',     s: { sync: .3, resolve: .15 }, desc: 'Light threads join every station. The Crew Strike bar fills faster.' },
 ]);
 mod('reactor', [
-  { id: 'rx_core',  name: 'Fusion Core',      rar: 'common',   s: {}, desc: 'Eight power cells, no surprises.' },
-  { id: 'rx_twin',  name: 'Twin Core',        rar: 'uncommon', s: { pips: 1 }, desc: 'A second core gives one extra power cell.' },
+  { id: 'rx_core',  name: 'Fusion Core',      rar: 'common',   s: {}, desc: 'Steady and simple.' },
+  { id: 'rx_twin',  name: 'Twin Core',        rar: 'uncommon', s: { pips: 1 }, desc: 'A second core makes one ship part stronger.' },
   { id: 'rx_cryo',  name: 'Cryo Stack',       rar: 'rare',     s: { pips: 1, cool: .3 }, desc: 'Frosted pipes keep guns and reactor cold.' },
   { id: 'rx_star',  name: 'Bottled Star',     rar: 'legendary',s: { pips: 3 }, desc: 'Do not shake.' },
 ]);
@@ -95,11 +112,11 @@ mod('reactor', [
 // ---------- RELICS: six sets of six, one per sector ----------
 export const SETS = {
   cinder: { name: 'Cinder Covenant', bonus: { dmg: .08 },   text: '+8% gun damage' },
-  umbral: { name: 'Umbral Archive',  bonus: { scan: .15, warn: .5 }, text: '+15% scan speed, +0.5s warning' },
+  umbral: { name: 'Umbral Archive',  bonus: { scan: .15, warn: .5 }, text: 'Scans 15% faster, attacks spotted earlier' },
   rime:   { name: 'Rimeguard',       bonus: { shield: 20 }, text: '+20 shields' },
   tempest:{ name: 'Tempest Choir',   bonus: { speed: .1 },  text: '+10% ship speed' },
   ossuary:{ name: 'Ossuary Rite',    bonus: { hull: 25 },   text: '+25 hull' },
-  solar:  { name: 'Solar Throne',    bonus: { sync: .2, luck: .15 }, text: '+20% sync gain, +15% luck' },
+  solar:  { name: 'Solar Throne',    bonus: { sync: .2, luck: .15 }, text: 'Crew Strike fills 20% faster, better loot' },
 };
 const relic = (set, rows) => rows.forEach(([id, name, rar, s, desc]) => ITEMS_LIST.push({ cat: 'relic', set, id, name, rar, s, desc }));
 relic('cinder', [
@@ -255,24 +272,24 @@ export const SECTOR = Object.fromEntries(SECTORS.map(s => [s.id, s]));
 export const MAX_THREAT = 10;
 
 export const MODS = {
-  dense:  { name:'Dense Debris',   text:'Rocks drift in constantly', loot:.15 },
-  rage:   { name:'Enraged',        text:'Attacks come faster',       loot:.25 },
-  thin:   { name:'Thin Shields',   text:'Shields start at half strength', loot:.2 },
-  brood:  { name:'Brood Mother',   text:'Every swarm is larger',     loot:.2 },
-  fog:    { name:'Sensor Fog',     text:'Warnings arrive one second later', loot:.25 },
+  dense:  { name:'More rocks',     text:'Rocks drift in constantly', loot:.15 },
+  rage:   { name:'Faster attacks', text:'Attacks come faster',       loot:.25 },
+  thin:   { name:'Weak shields',   text:'Shields start at half strength', loot:.2 },
+  brood:  { name:'Bigger swarms',  text:'Every swarm is larger',     loot:.2 },
+  fog:    { name:'Late warnings',  text:'Warnings arrive one second later', loot:.25 },
 };
 
 export const ATTACKS = {
-  breath:  { name:'BREATH',   wind:4.2, act:2.6 },
-  volley:  { name:'FIREBALL VOLLEY', wind:2.4, act:3.2 },
-  debris:  { name:'DEBRIS THROW', wind:2.6, act:4.2 },
+  breath:  { name:'FIRE BREATH',   wind:4.2, act:2.6 },
+  volley:  { name:'FIREBALLS', wind:2.4, act:3.2 },
+  debris:  { name:'ROCKS', wind:2.6, act:4.2 },
   charge:  { name:'CHARGE',   wind:3.8, act:1.5 },
-  swarm:   { name:'EMBERLING SWARM', wind:2.2, act:.6 },
-  roar:    { name:'SYSTEM ROAR', wind:7, act:.8 },
-  grapple: { name:'GRAPPLE',  wind:3, act:10 },
-  nova:    { name:'NOVA',     wind:10, act:1 },
+  swarm:   { name:'SWARM', wind:2.2, act:.6 },
+  roar:    { name:'ROAR', wind:7, act:.8 },
+  grapple: { name:'GRAB',  wind:3, act:10 },
+  nova:    { name:'NOVA BLAST',     wind:10, act:1 },
 };
-export const LANES = { L:'PORT', R:'STARBOARD', U:'HIGH', D:'LOW', C:'CENTRE' };
+export const LANES = { L:'LEFT', R:'RIGHT', U:'TOP', D:'BOTTOM', C:'MIDDLE' };
 export const FIELD = { x: 26, y: 14 };
 // Is a ship at (x,y) inside the area an attack covers?
 export const inLane = (lane, x, y) => lane === 'L' ? x < 2 : lane === 'R' ? x > -2 : lane === 'U' ? y > -1 : lane === 'D' ? y < 1 : Math.abs(x) < 10;
@@ -305,10 +322,10 @@ export const DEFAULT_CREW = () => ({ helm:'h_visor', suit:'s_cadet', relics:[nul
 const BASE = { hull:100, shield:60, regen:2, speed:1, dmg:1, cool:1, torp:1, torpMax:4, pips:8, repair:1, scan:1, warn:0, luck:0, sync:1,
   crit:0, res:0, resolve:1, salvage:0, roll:1, song:0 };
 export const STAT_TEXT = {
-  hull:v=>`${sg(v)} hull`, shield:v=>`${sg(v)} shields`, regen:v=>`${sg(v,1)} shield regen/s`, speed:v=>`${pc(v)} speed`, dmg:v=>`${pc(v)} gun damage`,
-  cool:v=>`${pc(v)} cooling`, torp:v=>`${pc(v)} torpedo damage`, torpMax:v=>`${sg(v)} torpedoes`, pips:v=>`${sg(v)} power cells`, repair:v=>`${pc(v)} repair`,
-  scan:v=>`${pc(v)} scan speed`, warn:v=>`${sg(v,1)}s warning`, luck:v=>`${pc(v)} luck`, sync:v=>`${pc(v)} sync gain`, crit:v=>`${pc(v)} weak-point damage`,
-  res:v=>`${pc(v)} damage resisted`, resolve:v=>`${pc(v)} resolve gain`, salvage:v=>`${sg(v,1)} salvage reach`, roll:v=>`${pc(v)} roll recharge`, song:v=>`${v} fewer song notes`,
+  hull:v=>`${sg(v)} hull`, shield:v=>`${sg(v)} shields`, regen:v=>`shields refill faster`, speed:v=>`${pc(v)} speed`, dmg:v=>`${pc(v)} gun damage`,
+  cool:v=>`guns cool ${pc(v)} faster`, torp:v=>`${pc(v)} torpedo damage`, torpMax:v=>`${sg(v)} torpedoes`, pips:v=>`${v} ship part${v>1?'s':''} made stronger`, repair:v=>`${pc(v)} repair speed`,
+  scan:v=>`${pc(v)} scan speed`, warn:v=>`attacks spotted ${v.toFixed(1)}s earlier`, luck:v=>`${pc(v)} better loot`, sync:v=>`Crew Strike fills ${pc(v)} faster`, crit:v=>`${pc(v)} weak-point damage`,
+  res:v=>`${pc(v)} damage resisted`, resolve:v=>`help arrives ${pc(v)} sooner`, salvage:v=>`pull in pickups from further away`, roll:v=>`${pc(v)} roll recharge`, song:v=>`roar tunes ${v} note${v>1?'s':''} shorter`,
 };
 function sg(v, d = 0) { return (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(d).replace(/\.0$/, ''); }
 function pc(v) { return (v >= 0 ? '+' : '−') + Math.round(Math.abs(v) * 100) + '%'; }
@@ -355,5 +372,6 @@ export function cleanProfile(p = {}) {
   const crew = {}; for (const k of ['helm', 'suit']) crew[k] = pick(c[k], i => i.cat === k, dc[k]);
   crew.relics = [...new Set([0, 1, 2].map(i => pick(c.relics?.[i], x => x.cat === 'relic', null)).filter(Boolean))];
   const sets = Object.keys(SETS).filter(k => Array.isArray(p.sets) && p.sets.includes(k));
-  return { name: cleanText(p.name, 16, 'Cadet'), level: Math.min(999, Math.max(0, Math.floor(Number(p.level)) || 0)), ship, crew, sets };
+  const owned = {}; for (const i of ITEMS) if (i.cat === 'module' && p.owned && Object.hasOwn(p.owned, i.id)) owned[i.id] = Math.min(3, Math.max(1, Math.floor(Number(p.owned[i.id])) || 1));
+  return { owned, name: cleanText(p.name, 16, 'Cadet'), level: Math.min(999, Math.max(0, Math.floor(Number(p.level)) || 0)), ship, crew, sets };
 }

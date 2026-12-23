@@ -6,32 +6,49 @@ A co-op browser game for one to four players. You crew a single starship, a gala
 
 ## Play with friends
 
-1. Enter the hangar and press **Open crew channel**.
+1. Press **Play with friends**.
 2. Send the invite link, or the five-character code, to up to three friends.
-3. Everyone picks a station. The host picks a hunt and launches.
+3. Everyone picks a seat. The host starts the hunt.
+
+Friends can join mid-hunt. Empty seats fly on autopilot.
 
 ## Play solo
 
-Press **Play solo: find NPC friends**. The search turns up computer-played crewmates, each with a favourite station; invite the ones you like or fill the crew at once. They work their stations, call out attacks and answer chat. Press `1` to `4` to swap seats with them at any time, and the game pauses while the help card or menu is open. A real friend who joins takes an NPC's place.
+Press **Play solo**. The search turns up computer-played crewmates; invite the ones you like or fill the crew at once. Take their seats at any time with `1` to `4`. The game pauses while the help card or menu is open.
 
-Empty stations are run by auto-crew. Friends can join mid-hunt.
+## Learning it
 
-## Stations
+A short film introduces the four jobs, then the first four hunts add one idea at a time. A prompt at the top of the screen always says the most useful thing to do next. Settings can show everything at once, or start the lessons again.
 
-| Station | Job | Main controls |
+## Controls
+
+Every seat uses the same few buttons.
+
+| | Keyboard and mouse | Controller |
 | --- | --- | --- |
-| Helm | Fly, dodge, collect salvage | `WASD`, `Space` to barrel roll |
-| Weapons | Shoot weak points, swarms and fireballs | Mouse, left click to fire, hold right click to lock a torpedo, `R` to vent |
-| Power | Split reactor power, match shield polarity, repair | `A` `D` pick, `W` `S` power, `Q` `E` `R` polarity, `Space` weld, `C` overcharge, `B` coolant |
-| Command | Read threats, warn the crew, scan, call allies | `Q` `E` relay, `WASD` tune the scan, arrow keys for counter-songs, `Z` `X` `C` orders, `B` `N` `M` allies |
+| Move or aim | `WASD`, arrows, mouse | Left stick or d-pad |
+| Main action | `O`, left click | `A` or right trigger |
+| Second action | `P`, right click | `B` or left trigger |
+| Crew Strike | `Space` | `Y` |
+| Change seat | `1` to `4` | Shoulder buttons |
+| Help, menu | `H`, `Esc` | `X`, `Start` |
 
-Everyone: `F` for a Crew Strike when sync is full, `V` for the camera, `Enter` for chat, `H` for help. Touch controls work too.
+| Seat | Job | Main action | Second action |
+| --- | --- | --- | --- |
+| Pilot | Fly and dodge | Roll | |
+| Gunner | Shoot the dragon | Shoot | Torpedo |
+| Engineer | Repair and power the ship. `W` `S` change the shield colour | Repair | Send extra power |
+| Captain | Find weak points | Warn the crew | Call for help |
 
-The information is split on purpose. Only Command sees which lane the dragon's breath will hit and which element it is, so talk to each other.
+Only the captain sees an attack before it lands, so talk to each other. Touch works too.
+
+## Crew votes
+
+Every hunt adds scrap to a shared crew fund. After a hunt, or from the Ship tab, anyone can call a vote: three upgrades, one vote each, most votes wins. The captain breaks ties. NPC friends vote too.
 
 ## Things to collect
 
-146 items: ship modules in eight slots (each changes the ship's model and its stats, and many change the bridge), six sets of relics, paint, patterns, engine trails, nova shots, headgear, uniforms, bridge themes and trinkets. There are six dragons, ten threat levels, hunt modifiers and a daily hunt. Loot is only ever earned by playing.
+146 items: ship modules in eight slots (each changes the ship's model and its stats, and many change the bridge), six sets of relics, paint, patterns, engine trails, strike colours, headgear, uniforms, bridge themes and trinkets. There are six dragons, ten difficulty levels, hunt modifiers and a daily hunt. Loot is only ever earned by playing.
 
 Progress is saved in your browser. Settings has a save code for moving it to another device.
 
@@ -47,6 +64,9 @@ The host's browser runs the simulation and crewmates connect directly to it over
 | `js/sim.js` | The battle rules and auto-crew |
 | `js/net.js` | Hosting and joining |
 | `js/npc.js` | NPC friends and their lines |
+| `js/input.js` | Keyboard, mouse, touch and controllers |
+| `js/vote.js` | Crew votes |
+| `js/cutscene.js` | The opening film |
 | `js/stations.js` | The four consoles and the HUD |
 | `js/menus.js`, `js/save.js` | Hangar, loot and progress |
 | `js/gfx/` | Ships, dragons, bridges, crew and rendering |
@@ -60,5 +80,7 @@ powershell -ExecutionPolicy Bypass -File tools/serve.ps1
 ```
 
 `tools/balance.js` runs fights without graphics and reports win rates. Use it after changing numbers.
+
+`tools/check-inputs.js` presses every control on every seat and reports any that do nothing.
 
 All ships, characters and names are original. The game is not affiliated with any film, book or game series.
