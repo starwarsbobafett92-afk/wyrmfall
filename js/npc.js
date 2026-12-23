@@ -6,17 +6,19 @@ export const ROSTER = [
   F('Orrin', 'captain', 'Retired officer, very calm', 'Steady hands win fights. Happy to join you.', 'h_crest', 's_navy', 'r_ink', 'calm'),
   F('Pip', 'engineer', 'Talks to the reactor', 'Is it true your reactor hums? Can I hear it?', 'h_dome', 's_white', 'r_nail', 'chirpy'),
   F('Sable', 'gunner', 'Never misses, always mentions it', 'I hit things. You point, I hit.', 'h_horns', 's_red', 'r_coal', 'bold'),
-  F('Juniper', 'captain', 'Dragon scholar', 'I have read every book about them. Let me see one!', 'h_tails', 's_violet', 'r_lens', 'chirpy'),
+  F('Juniper', 'comms', 'Dragon scholar', 'I have read every book about them. Let me see one!', 'h_tails', 's_violet', 'r_lens', 'chirpy'),
   F('Brakk', 'gunner', 'Big heart, bigger guns', 'Friends? Good. Dragons? Also good.', 'h_dome', 's_green', 'r_fuse', 'bold'),
   F('Wren', 'pilot', 'Quiet, flies like water', 'I will get us through. I always do.', 'h_hood', 's_sand', 'r_feather', 'calm'),
   F('Tobble', 'engineer', 'Fixes it with tape', 'I brought tape. So much tape.', 'h_none', 's_cadet', 'r_mug', 'chirpy'),
   F('Ilsa', 'engineer', 'Checklist enthusiast', 'Pre-flight checks are done. All ninety of them.', 'h_crest', 's_white', 'r_flake', 'calm'),
+  F('Nix', 'comms', 'Hears everything twice', 'Shh. I can hear your engine from here. It is worried.', 'h_visor', 's_violet', 'r_lens', 'calm'),
+  F('Marlow', 'captain', 'Has a plan for the plan', 'I made a chart. And a spare chart. Shall we?', 'h_crest', 's_sand', 'r_ink', 'chirpy'),
   F('Dax', 'pilot', 'Claims to have raced a comet', 'I raced a comet once. It was close.', 'h_horns', 's_navy', 'r_feather', 'bold'),
 ];
 export const npcProfile = f => ({ ...cleanProfile({ name: f.name, crew: { helm: f.helm, suit: f.suit, relics: [f.relic] } }), npc: true, likes: f.likes, voice: f.voice, tag: f.tag });
 
 const VOICE = {
-  hi: { bold: ['Hey! Let\'s hunt.'], calm: ['Hello. Ready when you are.'], chirpy: ['Hi hi! This is exciting.'] },
+  hi: { bold: ['Hey! Let\'s fly.'], calm: ['Hello. Ready when you are.'], chirpy: ['Hi hi! This is exciting.'] },
   thanks: { bold: ['Obviously.'], calm: ['Any time.'], chirpy: ['Aw, you too!'] },
   other: { bold: ['Copy that!', 'Less talk, more dragon.'], calm: ['Understood.', 'Acknowledged.'], chirpy: ['Okay!', 'On it, on it!'] },
   win: { bold: ['And that is how it\'s done!'], calm: ['Well flown, everyone.'], chirpy: ['We did it! We actually did it!'] },
@@ -24,9 +26,9 @@ const VOICE = {
 };
 // Event -> the station that comments on it, and what they say.
 const CALLS = {
-  begin: ['captain', ['Stations, everyone. Here it comes.', 'Eyes up, crew!']], weak: ['captain', ['Weak point marked. Weapons, hit the gold gem!']], overheat: ['gunner', ['Guns are too hot! Give me a second.']],
+  begin: ['captain', ['Stations, everyone. Here it comes.', 'Eyes up, crew!']], overheat: ['gunner', ['Guns are too hot! Engineer, more power?']], beat: ['comms', ['I am picking up a heartbeat. A big one.']], zap: ['engineer', ['Lightning in the wiring! On it.']], jump: ['captain', ['Here we go. Eyes open.', 'Jumping. Hold on.']],
   sysdown: ['engineer', ['Something broke. Welding now.', 'I felt that one in the wiring.']], match: ['engineer', ['Colours match! The shields are holding.']], dodge: ['pilot', ['Missed us!', 'Too slow, dragon.']],
-  stun: ['gunner', ['It\'s stunned! Unloading everything!']], found: ['captain', ['Loot ahead! Grab the violet crystal.']], strikeReady: ['engineer', ['Crew Strike charging. Everyone in!']], stage: ['captain', ['It\'s getting angry. Stay sharp.']],
+  stun: ['gunner', ['It\'s stunned! Unloading everything!']], found: ['comms', ['Loot nearby! Pilot, look for something violet.']], strikeReady: ['engineer', ['Crew Strike charging. Everyone in!']], stage: ['captain', ['It\'s getting angry. Stay sharp.']],
 };
 const any = a => a[Math.floor(Math.random() * a.length)];
 export function reaction(e, players, sim) {

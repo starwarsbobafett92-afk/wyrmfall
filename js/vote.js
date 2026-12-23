@@ -1,7 +1,7 @@
 // Crew votes: the crew shares one fund and decides together what to bolt onto the ship.
 import { ITEMS, BY_ID, RARITY, RAR_ORDER, SLOTS, upgradeCost } from './data.js';
 export const VOTE_TIME = 30, SAVE = -1;
-const LIKES = { pilot: ['engine', 'frame'], gunner: ['weapon', 'heavy'], engineer: ['shield', 'reactor', 'frame'], captain: ['sensor', 'core'] };
+const LIKES = { pilot: ['engine', 'frame'], gunner: ['weapon', 'heavy'], engineer: ['shield', 'reactor', 'frame'], comms: ['sensor'], captain: ['core', 'frame'] };
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 // Everything the fund could buy for this ship: better marks of fitted parts, or new parts not owned yet.
 function options(ship, owned) {

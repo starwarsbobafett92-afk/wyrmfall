@@ -44,10 +44,10 @@ export function trinket(id) {
   } g.userData.update = up; return g;
 }
 
-export const SEATS = { pilot: { p: [-1.75, 0, -2.75], eye: [-1.75, 1.5, -2.95] }, gunner: { p: [1.75, 0, -2.75], eye: [1.75, 1.5, -2.95] }, engineer: { p: [-2.6, .2, .1], eye: [-2.3, 1.95, -.1] }, captain: { p: [0, .45, 1.3], eye: [0, 2.3, .75] } };
+export const SEATS = { pilot: { p: [-1.75, 0, -2.75], eye: [-1.75, 1.5, -2.95] }, gunner: { p: [1.75, 0, -2.75], eye: [1.75, 1.5, -2.95] }, engineer: { p: [-2.6, .2, .1], eye: [-2.3, 1.95, -.1] }, comms: { p: [2.6, .2, .1], eye: [2.3, 1.95, -.1] }, captain: { p: [0, .45, 1.3], eye: [0, 2.3, .75] } };
 export function buildBridge(ship, crew = {}, me = null) {
   const g = new THREE.Group(), th = BY_ID[ship.theme].c, id = ship.theme, wall = lam(panelTex(th.wall, th.trim, { rep: 1 })), wall2 = lam(panelTex(mix(th.wall, '#000000', .25), th.trim, { seams: 4 })), floor = lam(grateTex(th.floor, 5)), deck = lam(panelTex(th.floor, th.trim, { seams: 2, rep: 2 })), trim = flat(th.trim), dark = flat(mix(th.wall, '#000000', .7)), gl = lit(th.glow, 1.25), ups = [], uvs = (geo, mat) => mat.map && geo.type === 'BoxGeometry' ? worldUV(geo, mat === floor ? 9 : 2.4) : geo, P = (geo, mat, ...a) => put(g, uvs(geo, mat), mat, ...a), both = f => { f(1); f(-1); };
-  P(box(9.4, .2, 9), floor, 0, -.1, 0); P(box(3, .3, 3.4), deck, 0, .1, 1.7); P(box(2.2, .3, 2), deck, 0, .3, 1.7); P(box(2.2, .2, 2.2), deck, -2.6, .08, .3);
+  P(box(9.4, .2, 9), floor, 0, -.1, 0); P(box(3, .3, 3.4), deck, 0, .1, 1.7); P(box(2.2, .3, 2), deck, 0, .3, 1.7); P(box(2.2, .2, 2.2), deck, -2.6, .08, .3); P(box(2.2, .2, 2.2), deck, 2.6, .08, .3);
   both(s => { P(box(.3, 4.4, 5), wall, s * 4.7, 2.1, 1.9); P(box(.3, 1.05, 4.4), wall2, s * 4.6, .5, -2.6, 0, s * .12); P(box(.26, .22, 4.5), trim, s * 4.45, 1.1, -2.6, 0, s * .12); P(box(.06, .06, 8), gl, s * 4.5, .12, .2);
     P(box(.22, 4.4, .3), trim, s * 4.5, 2.1, -.6); P(box(.16, 3.4, .16), trim, s * 3.95, 2.7, -4.7, .28, 0, s * .1); for (let i = 0; i < 3; i++) P(box(.08, .8, .32), gl, s * 4.52, 2.5, .6 + i * 1.3); });
   P(box(9.4, 4.4, .3), wall, 0, 2.1, 4.4); P(box(1.7, 2.7, .12), dark, 0, 1.4, 4.22); P(box(.05, 2.7, .14), gl, 0, 1.4, 4.2); P(box(9.4, .25, 5), wall2, 0, 4.35, 1.9);
@@ -59,7 +59,7 @@ export function buildBridge(ship, crew = {}, me = null) {
   const scr = []; for (const r of ROLES) {
     const [x, y, z] = SEATS[r].p, c = ROLE_INFO[r].color, st = new THREE.Group(); st.position.set(x, y, z); g.add(st);
     put(st, box(.62, .1, .6), dark, 0, .45, .1); put(st, box(.62, .95, .12), trim, 0, .95, .42, .12); put(st, cyl(.08, .2, .42, 8), dark, 0, .22, .1); both(s => put(st, box(.09, .06, .5), dark, s * .36, .7, .05));
-    const W = r === 'captain' ? 1.25 : 1.75; put(st, worldUV(taper(W, .66, W * .85, .5, .5), 1.6), wall2, 0, .34, -.98); put(st, box(W, .06, .56), trim, 0, .72, -.95, .32); const s = put(st, new THREE.PlaneGeometry(W * .86, .42), new THREE.MeshBasicMaterial({ map: screenTex(c, ROLES.indexOf(r)) }), 0, .775, -.94, -Math.PI / 2 + .32); scr.push(s);
+    const W = r === 'captain' ? 1.25 : 1.75; put(st, worldUV(taper(W, .66, W * .85, .5, .5), 1.6), wall2, 0, .34, -.98); put(st, box(W, .06, .56), trim, 0, .72, -.95, .32); const s = put(st, new THREE.PlaneGeometry(W * .86, .42), new THREE.MeshBasicMaterial({ map: screenTex(c, { pilot: 1, gunner: 4, engineer: 2, comms: 0, captain: 3 }[r]) }), 0, .775, -.94, -Math.PI / 2 + .32); scr.push(s);
     for (let i = 0; i < 8; i++) { const b = put(st, box(.05, .03, .05), lit([c, '#ffffff', '#ff5a4a'][i % 3], .9), -W * .4 + i * W * .115, .69, -.7, .32); ups.push(t => b.visible = Math.sin(t * (1 + i * .37) + i * 7) > -.6); }
     if (crew[r] && r !== me) { const m = buildCrew(crew[r].crew, { sit: true }); m.position.z = .08; st.add(m); ups.push(m.userData.update); if (crew[r].name) { const l = label(crew[r].name, c); l.position.set(0, 1.75, .1); st.add(l); } }
   }

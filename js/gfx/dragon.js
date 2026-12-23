@@ -39,14 +39,15 @@ export function buildDragon(sec) {
   const parts = {}; for (const [k, r] of Object.entries({ head: 3.4, chest: 4, wingL: 5, wingR: 5, tail: 3 })) { const o = new THREE.Group(), gem = put(o, new THREE.OctahedronGeometry(.95), lit('#ffffff', 1.5)), ring = put(o, new THREE.RingGeometry(1.9, 2.2, 6), addMat('#ffffff', .9)), h = glow('#ffe08a', 8, .8); o.add(h); o.visible = false; g.add(o); parts[k] = { o, gem, ring, r, p: new THREE.Vector3() }; }
   const light = new THREE.PointLight(sec.glow, 900, 90); head.add(light); light.position.z = 3;
 
-  const v = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), side = new THREE.Vector3(), nrm = new THREE.Vector3(), dir = new THREE.Vector3(); let last = null, flap = 0, open = 0, flash = 0, sink = 0;
+  const v = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), side = new THREE.Vector3(), nrm = new THREE.Vector3(), dir = new THREE.Vector3(); let last = null, trail = -1, flap = 0, open = 0, flash = 0, sink = 0;
   g.userData = {
     parts, head, pts, rad, hurt() { flash = 1; }, mouth() { return maw.getWorldPosition(new THREE.Vector3()); },
     // d: dragon state from the snapshot; look: ship position
     update(t, dt, d, look, weak, threat) {
       const H = pts[0]; H.set(d.x, d.y, d.z); if (d.st === 'dead') { sink += dt * 7; H.y -= sink; H.z -= sink * 3; }
       if (!last || H.distanceTo(last) > 50) { for (let i = 0; i < N; i++) lag[i].set(H.x, H.y, H.z - i * GAP); } last = (last || new THREE.Vector3()).copy(H);
-      lag[0].copy(H); for (let i = 1; i < N; i++) { const k = Math.min(1, dt * 7); lag[i].x += (lag[i - 1].x - lag[i].x) * k; lag[i].y += (lag[i - 1].y - lag[i].y) * k; lag[i].z += (lag[i - 1].z - GAP * .82 - lag[i].z) * Math.min(1, dt * 12); }
+      trail += ((d.st === 'loop' ? 1 : -1) - trail) * Math.min(1, dt * 2.2); // flying away, the body streams out behind the head
+      lag[0].copy(H); for (let i = 1; i < N; i++) { const k = Math.min(1, dt * 7); lag[i].x += (lag[i - 1].x - lag[i].x) * k; lag[i].y += (lag[i - 1].y - lag[i].y) * k; lag[i].z += (lag[i - 1].z + GAP * .82 * trail - lag[i].z) * Math.min(1, dt * 12); }
       for (let i = 1; i < N; i++) { const f = i / N, w = Math.min(1, i / 5); pts[i].set(lag[i].x + Math.sin(t * 1.5 - i * .3) * 4.6 * f * w * 1.7 + Math.sin(f * 5 + t * .25) * 9 * f, lag[i].y + Math.sin(f * 4.2) * 8 * w + Math.cos(t * 1.1 - i * .27) * 2.6 * f, lag[i].z); }
       for (let i = 0; i < N; i++) {
         dir.copy(pts[Math.max(0, i - 1)]).sub(pts[Math.min(N - 1, i + 1)]).normalize(); side.crossVectors(up, dir).normalize(); nrm.crossVectors(dir, side); const r = rad(i);
@@ -55,7 +56,7 @@ export function buildDragon(sec) {
       geo.attributes.position.needsUpdate = true; geo.computeVertexNormals();
       for (const [i, s, rib] of spikes) { s.position.copy(pts[i]); if (rib) { s.lookAt(pts[i - 1]); s.rotateZ(Math.PI * .75); } else { s.position.y += rad(i) + .3; s.rotation.set(-.55, 0, 0); } }
       const act = threat?.live, a = threat?.a, dead = d.st === 'dead', stun = d.st === 'stun';
-      head.position.copy(H); v.set(look.x, look.y, Math.max(8, H.z + 30)); head.lookAt(v); if (stun || dead) head.rotateX(.6 + Math.sin(t * 6) * .12); if (stun) head.rotateZ(Math.sin(t * 4) * .3);
+      head.position.copy(H); if (d.st === 'loop') v.set(H.x, H.y - 6, H.z - 40); else v.set(look.x, look.y, Math.max(8, H.z + 30)); head.lookAt(v); if (stun || dead) head.rotateX(.6 + Math.sin(t * 6) * .12); if (stun) head.rotateZ(Math.sin(t * 4) * .3);
       const wantOpen = dead ? .8 : stun ? .35 : act && ['breath', 'roar', 'nova', 'volley', 'grapple'].includes(a) ? 1 : threat && !act ? .3 + .45 * (1 - threat.t / threat.max) : d.st === 'enter' ? .8 : .08 + Math.max(0, Math.sin(t * .9)) * .08; open += (wantOpen - open) * Math.min(1, dt * 7); jaw.rotation.x = open * .75;
       const charge = threat && !act ? 1 - threat.t / threat.max : act ? 1 : 0; maw.scale.setScalar(.5 + charge * 7 * (.85 + Math.random() * .3)); if (threat) maw.material.color.set({ ember: '#ff6a2a', void: '#b05cff', storm: '#4fe3ff' }[threat.e]);
       flap += dt * (act && a === 'charge' ? 1 : dead ? 0 : 3); const fl = act && a === 'charge' ? -.5 : dead ? .9 : Math.sin(flap); for (const { w, o, s } of wings) { w.position.copy(pts[7]); w.position.x += s * rad(7) * .7; w.position.y += 1; w.rotation.z = s * (.2 + fl * .48); w.rotation.y = act && a === 'charge' ? s * 1 : 0; o.rotation.z = s * (Math.sin(flap - .9) * .45 - .1); }

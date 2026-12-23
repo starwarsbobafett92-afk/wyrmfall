@@ -1,26 +1,39 @@
 // All game content lives here: ship modules, relics, cosmetics, dragons, sectors.
 // Stats are additive bonuses on top of BASE (see computeStats at the bottom).
 
-export const ROLES = ['pilot', 'gunner', 'engineer', 'captain'];
+export const ROLES = ['pilot', 'gunner', 'engineer', 'comms', 'captain'];
 export const ROLE_INFO = {
-  pilot:    { name: 'Pilot',       key: '1', icon: '◈', color: '#5ad1ff', blurb: 'Fly the ship and dodge attacks.' },
-  gunner:   { name: 'Gunner',      key: '2', icon: '✛', color: '#ff7a5a', blurb: 'Aim and shoot the dragon.' },
-  engineer: { name: 'Engineer',    key: '3', icon: '⌁', color: '#ffd05a', blurb: 'Repair the ship and power it up.' },
-  captain:  { name: 'Captain',     key: '4', icon: '✦', color: '#9dff8a', blurb: 'Find weak points and warn the crew.' },
+  pilot:    { name: 'Pilot',       key: '1', icon: '◈', color: '#5ad1ff', blurb: 'Dodge everything. Only you can see power-ups.' },
+  gunner:   { name: 'Gunner',      key: '2', icon: '✛', color: '#ff7a5a', blurb: 'Shoot rocks and dragons. Listen for where to aim.' },
+  engineer: { name: 'Engineer',    key: '3', icon: '⌁', color: '#ffd05a', blurb: 'Repair the ship and decide who gets the power.' },
+  comms:    { name: 'Comms',       key: '4', icon: '≋', color: '#d59bff', blurb: 'Scan. Only you see weak spots, so call them out.' },
+  captain:  { name: 'Captain',     key: '5', icon: '✦', color: '#9dff8a', blurb: 'Choose the course. Only you see attacks coming.' },
 };
 // What each station does with the shared controls: [control, what it does, the lesson that adds it].
 export const CONTROLS = {
   pilot:    [['move', 'Fly the ship', 0], ['a', 'Roll. Nothing can hit you while rolling', 0]],
   gunner:   [['move', 'Aim, or use the mouse', 0], ['a', 'Shoot, or left click', 0], ['b', 'Torpedo, or right click. Big damage', 1]],
-  engineer: [['lr', 'Pick a ship part', 0], ['a', 'Hold to repair it', 0], ['b', 'Send extra power to it', 1], ['ud', 'Change the shield colour', 2]],
-  captain:  [['move', 'Put the ring on the gold dot to find a weak point', 0], ['a', 'Warn the crew when an attack is coming', 0], ['b', 'Call for help when the bar is full', 1], ['move', 'Copy the dragon’s tune to stop its roar', 3]],
+  engineer: [['lr', 'Pick a department', 0], ['b', 'Send it power, taken from the others', 0], ['a', 'Hold to repair it', 0], ['ud', 'Change the shield colour', 2]],
+  comms:    [['move', 'Match your wave to the gold wave', 0], ['a', 'Tell the crew what you found', 0], ['move', 'Copy the dragon’s tune to stop its roar', 3]],
+  captain:  [['a', 'Warn the crew of an attack, or jump', 0], ['lr', 'Pick a course. In a fight, ask for power', 0], ['b', 'Call for help when the bar is full', 1]],
 };
 export const LESSONS = [
-  { title: 'The basics', text: 'Learn one job. The dragon goes easy on you.' },
-  { title: 'Your second button', text: 'Every station gets one more tool. The dragon learns to charge and throw rocks.' },
+  { title: 'First voyage', text: 'Explore, dodge rocks and learn one job. Something is out there.' },
+  { title: 'Further out', text: 'The Gunner gets torpedoes and the Captain can call for help. Dragons learn to charge and throw rocks.' },
   { title: 'Working together', text: 'Shield colours block attacks, and a full Crew Strike bar fires a giant blast.' },
-  { title: 'The full hunt', text: 'The dragon can now roar, grab the ship and charge up a nova.' },
+  { title: 'Deep space', text: 'Dragons can now roar, grab the ship and charge up a nova.' },
 ];
+// Places a voyage can stop at. The Captain only gets the hint; Comms can scan for the truth.
+export const PLACES = {
+  quiet: { name: 'Quiet space',    hint: 'Nothing much',     text: 'Rocks drift past' },
+  rocks: { name: 'Asteroid field', hint: 'Drifting shapes',  text: 'Dodge the rocks' },
+  wreck: { name: 'Old wreck',      hint: 'Drifting shapes',  text: 'Salvage everywhere' },
+  nest:  { name: 'Whelp nest',     hint: 'Strange noises',   text: 'Small dragons attack' },
+  storm: { name: 'Ion storm',      hint: 'Strange noises',   text: 'Lightning breaks ship parts' },
+  haven: { name: 'Safe harbour',   hint: 'A warm glow',      text: 'The hull repairs itself' },
+  lair:  { name: 'Dragon’s lair',  hint: 'A warm glow',      text: 'Something huge is asleep here' },
+};
+export const PART_NAME = { head: 'HEAD', chest: 'CHEST', wingL: 'LEFT WING', wingR: 'RIGHT WING', tail: 'TAIL' };
 
 export const RARITY = {
   common:    { name: 'Common',    color: '#a9b8c6', w: 46, dust: 5,   craft: 40,  price: 250 },
@@ -37,10 +50,10 @@ export const ELEMENTS = {
   storm: { name: 'Blue',  color: '#4fe3ff', glyph: '◆' },
 };
 export const SYSTEMS = {
-  eng: { name: 'Engines', hint: 'Fly and roll faster' },
+  eng: { name: 'Engines', hint: 'Rolls and jumps recharge faster' },
   shd: { name: 'Shields', hint: 'Shields refill faster' },
-  wpn: { name: 'Guns', hint: 'Hit harder' },
-  sen: { name: 'Scanner', hint: 'Find weak points faster' },
+  wpn: { name: 'Guns', hint: 'Cool faster, hit harder' },
+  sen: { name: 'Comms', hint: 'Faster scans, earlier warnings' },
 };
 
 const ITEMS_LIST = [];
@@ -53,7 +66,7 @@ export const SLOTS = {
 };
 export const SLOT_HELP = {
   frame: 'How much damage the ship can take', engine: 'How fast the ship flies and rolls', weapon: 'How hard the guns hit', heavy: 'How big the torpedo blasts are',
-  shield: 'How much the shields can soak up', sensor: 'How fast the captain finds weak points', core: 'How soon the captain can call for help', reactor: 'How strong every ship part is',
+  shield: 'How much the shields can soak up', sensor: 'How fast Comms finds weak spots', core: 'How soon the captain can call for help', reactor: 'How much power there is to share',
 };
 const mod = (slot, rows) => rows.forEach(r => ITEMS_LIST.push({ cat: 'module', slot, ...r }));
 mod('frame', [
@@ -104,7 +117,7 @@ mod('core', [
 ]);
 mod('reactor', [
   { id: 'rx_core',  name: 'Fusion Core',      rar: 'common',   s: {}, desc: 'Steady and simple.' },
-  { id: 'rx_twin',  name: 'Twin Core',        rar: 'uncommon', s: { pips: 1 }, desc: 'A second core makes one ship part stronger.' },
+  { id: 'rx_twin',  name: 'Twin Core',        rar: 'uncommon', s: { pips: 1 }, desc: 'A second core gives the crew more power to share.' },
   { id: 'rx_cryo',  name: 'Cryo Stack',       rar: 'rare',     s: { pips: 1, cool: .3 }, desc: 'Frosted pipes keep guns and reactor cold.' },
   { id: 'rx_star',  name: 'Bottled Star',     rar: 'legendary',s: { pips: 3 }, desc: 'Do not shake.' },
 ]);
@@ -299,11 +312,11 @@ export const xpFor = lvl => 300 + lvl * 220;
 export const rankName = lvl => RANKS[Math.min(RANKS.length - 1, Math.floor(lvl / 3))];
 
 export const FEATS = [
-  { id:'first',   name:'First Contact',     text:'Finish a hunt, win or lose', scrap:150 },
+  { id:'first',   name:'First Contact',     text:'Finish a voyage, win or lose', scrap:150 },
   { id:'slayer',  name:'Dragonfall',        text:'Defeat any dragon', scrap:300 },
   { id:'crew',    name:'Not Alone',         text:'Win with another human aboard', scrap:400 },
   { id:'full',    name:'Full Complement',   text:'Win with four humans aboard', scrap:1000 },
-  { id:'strike3', name:'One Mind',          text:'Land 3 Crew Strikes in one hunt', scrap:400 },
+  { id:'strike3', name:'One Mind',          text:'Land 3 Crew Strikes in one voyage', scrap:400 },
   { id:'untouched',name:'Not a Scratch',    text:'Win with hull above 90%', scrap:600 },
   { id:'close',   name:'Held Together by Tape', text:'Win with hull below 15%', scrap:500 },
   { id:'collector',name:'Curator',          text:'Own 40 collectibles', scrap:600 },
@@ -311,7 +324,7 @@ export const FEATS = [
   { id:'all6',    name:'Wyrmfall',          text:'Defeat all six dragons', scrap:2500 },
   { id:'threat5', name:'Asking for Trouble',text:'Win at threat 5 or higher', scrap:1200 },
   { id:'set',     name:'The Whole Story',   text:'Complete a relic set', scrap:1000 },
-  { id:'allroles',name:'Any Chair Will Do', text:'Win from all four stations', scrap:800 },
+  { id:'allroles',name:'Any Chair Will Do', text:'Win from every station', scrap:800 },
 ];
 
 export const DEFAULT_SHIP = () => ({ name:'Lantern', frame:'fr_lantern', engine:'en_twin', weapon:'wp_pulse', heavy:'hv_std', shield:'sh_basic',
@@ -323,7 +336,7 @@ const BASE = { hull:100, shield:60, regen:2, speed:1, dmg:1, cool:1, torp:1, tor
   crit:0, res:0, resolve:1, salvage:0, roll:1, song:0 };
 export const STAT_TEXT = {
   hull:v=>`${sg(v)} hull`, shield:v=>`${sg(v)} shields`, regen:v=>`shields refill faster`, speed:v=>`${pc(v)} speed`, dmg:v=>`${pc(v)} gun damage`,
-  cool:v=>`guns cool ${pc(v)} faster`, torp:v=>`${pc(v)} torpedo damage`, torpMax:v=>`${sg(v)} torpedoes`, pips:v=>`${v} ship part${v>1?'s':''} made stronger`, repair:v=>`${pc(v)} repair speed`,
+  cool:v=>`guns cool ${pc(v)} faster`, torp:v=>`${pc(v)} torpedo damage`, torpMax:v=>`${sg(v)} torpedoes`, pips:v=>`${sg(v)} power to share`, repair:v=>`${pc(v)} repair speed`,
   scan:v=>`${pc(v)} scan speed`, warn:v=>`attacks spotted ${v.toFixed(1)}s earlier`, luck:v=>`${pc(v)} better loot`, sync:v=>`Crew Strike fills ${pc(v)} faster`, crit:v=>`${pc(v)} weak-point damage`,
   res:v=>`${pc(v)} damage resisted`, resolve:v=>`help arrives ${pc(v)} sooner`, salvage:v=>`pull in pickups from further away`, roll:v=>`${pc(v)} roll recharge`, song:v=>`roar tunes ${v} note${v>1?'s':''} shorter`,
 };

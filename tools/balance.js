@@ -2,9 +2,9 @@
 //   (await import('/tools/balance.js')).run({ sector: 'cinder', threat: 1, n: 20 })
 import { Sim } from '../js/sim.js';
 import { DEFAULT_SHIP } from '../js/data.js';
-export function run({ sector = 'cinder', threat = 1, n = 20, ship = {}, crews = [], mods = [], cap = 900, humans = {}, skill = {}, lesson = 3 } = {}) {
+export function run({ sector = 'cinder', threat = 1, n = 20, ship = {}, crews = [], mods = [], cap = 900, humans = {}, skill = {}, lesson = 3, voyage = null, mute = false } = {}) {
   const out = { win: 0, time: 0, left: 0, hull: 0, strikes: 0, dodges: 0, taken: 0, stuck: 0 };
-  for (let i = 0; i < n; i++) { const s = new Sim({ ship: { ...DEFAULT_SHIP(), ...ship }, crews, sector, threat, mods, humans: { ...humans }, lesson }); s.skill = skill; while (!['win', 'lose'].includes(s.S.phase) && s.S.t < cap) { s.step(1 / 30); s.ev.length = 0; } const S = s.S; if (!['win', 'lose'].includes(S.phase)) out.stuck++; if (S.phase === 'win') out.win++; if (!Number.isFinite(S.hull + S.shield + S.d.hp + S.ship.x)) throw new Error('NaN in state'); out.time += S.t / n; out.left += S.d.hp / S.d.max / n; out.hull += S.hull / S.st.hull / n; out.strikes += S.stats.strikes / n; out.dodges += S.stats.dodges / n; out.taken += S.stats.taken / n; }
+  for (let i = 0; i < n; i++) { const s = new Sim({ ship: { ...DEFAULT_SHIP(), ...ship }, crews, sector, threat, mods, humans: { ...humans }, lesson, voyage }); s.skill = skill; if (mute) s.tell = () => {}; while (!['win', 'lose'].includes(s.S.phase) && s.S.t < cap) { s.step(1 / 30); s.ev.length = 0; } const S = s.S; if (!['win', 'lose'].includes(S.phase)) out.stuck++; if (S.phase === 'win') out.win++; if (!Number.isFinite(S.hull + S.shield + S.d.hp + S.ship.x)) throw new Error('NaN in state'); out.time += S.t / n; out.left += S.d.hp / S.d.max / n; out.hull += S.hull / S.st.hull / n; out.strikes += S.stats.strikes / n; out.dodges += S.stats.dodges / n; out.taken += S.stats.taken / n; }
   for (const k in out) out[k] = Math.round(out[k] * 100) / 100; return out;
 }
 const kit = (parts, lv) => ({ ...parts, lv: Object.fromEntries(Object.values(parts).map(k => [k, lv])) });

@@ -2,7 +2,7 @@
 import { ITEMS, BY_ID, STARTERS, SLOTS, SETS, RARITY, RAR_ORDER, SECTORS, SECTOR, DEFAULT_SHIP, DEFAULT_CREW, FEATS, xpFor, cleanText, ROLES } from './data.js';
 const KEY = 'wyrmfall.save.v1';
 const fresh = () => ({ v: 1, name: 'Cadet ' + (100 + Math.floor(Math.random() * 900)), scrap: 300, dust: 0, caches: 1, xp: 0, level: 0, items: Object.fromEntries(STARTERS.map(i => [i, 1])), fresh: [],
-  ship: DEFAULT_SHIP(), crew: DEFAULT_CREW(), beaten: {}, feats: {}, roles: {}, pity: 0, runs: 0, wins: 0, best: {}, daily: '', opts: { full: false, vol: .7, music: .5, bloom: true, shake: true, quality: 1 }, seenHelp: {}, lesson: 0, fund: 300, seenIntro: 0 });
+  ship: DEFAULT_SHIP(), crew: DEFAULT_CREW(), beaten: {}, met: {}, feats: {}, roles: {}, pity: 0, runs: 0, wins: 0, best: {}, daily: '', opts: { full: false, vol: .7, music: .5, bloom: true, shake: true, quality: 1 }, seenHelp: {}, lesson: 0, fund: 300, seenIntro: 0 });
 const num = (v, d = 0) => Number.isFinite(+v) ? Math.max(0, +v) : d;
 function normalise(o) {
   const s = Object.assign(fresh(), o && typeof o === 'object' ? o : {}), f = fresh();
@@ -11,8 +11,8 @@ function normalise(o) {
   for (const i of STARTERS) s.items[i] ||= 1;
   s.ship = Object.assign(f.ship, s.ship); if (s.ship.ram) { s.ship.strike = s.ship.ram; delete s.ship.ram; } // older saves
   s.crew = Object.assign(f.crew, s.crew); delete s.crew.blade; s.opts = Object.assign(f.opts, s.opts);
-  for (const k of ['beaten', 'feats', 'roles', 'best', 'seenHelp']) if (!s[k] || typeof s[k] !== 'object') s[k] = {};
-  s.fresh = Array.isArray(s.fresh) ? s.fresh.filter(i => s.items[i]) : [];
+  for (const k of ['beaten', 'met', 'feats', 'roles', 'best', 'seenHelp']) if (!s[k] || typeof s[k] !== 'object') s[k] = {};
+  for (const k in s.beaten) s.met[k] = 1; s.fresh = Array.isArray(s.fresh) ? s.fresh.filter(i => s.items[i]) : [];
   for (const slot in SLOTS) if (!s.items[s.ship[slot]]) s.ship[slot] = f.ship[slot];
   return s;
 }
@@ -50,7 +50,7 @@ export function openCache(luck = 0, sector = null) {
 export function craft(id) { const c = RARITY[BY_ID[id].rar].craft; if (owns(id) || save.dust < c) return false; save.dust -= c; grant(id); checkFeats(); store(); return true; }
 
 
-// New players meet the game in four steps, one per finished hunt. A setting shows everything at once.
+// New players meet the game in four steps, one per finished voyage. A setting shows everything at once.
 export const lesson = () => save.opts.full ? 3 : Math.min(3, save.lesson);
 export function fitUpgrade(o) { if (BY_ID[o?.id]?.cat !== 'module') return; save.items[o.id] = Math.max(level(o.id), Math.min(3, Math.max(1, o.lv | 0))); save.ship[BY_ID[o.id].slot] = o.id; checkFeats(); store(); }
 
@@ -66,6 +66,7 @@ export function shopStock() {
 }
 export function buy(id) { const p = RARITY[BY_ID[id].rar].price; if (owns(id) || save.scrap < p || !shopStock().some(i => i.id === id)) return false; save.scrap -= p; grant(id); checkFeats(); store(); return true; }
 export const unlocked = i => i === 0 || !!save.beaten[SECTORS[i - 1].id];
+export const topThreat = () => Math.min(10, Math.max(0, ...Object.values(save.beaten).map(Number)) + 1);
 export const maxThreat = id => Math.min(10, (save.beaten[id] || 0) + 1);
 
 export let newFeats = [];
@@ -73,7 +74,7 @@ function feat(id, ok = true) { if (ok && !save.feats[id]) { save.feats[id] = 1; 
 export function checkFeats() { feat('collector', ownedCount() - STARTERS.length >= 40); feat('hoarder', ownedCount() - STARTERS.length >= 90); feat('set', setsDone().length > 0); }
 export function takeFeats() { const f = newFeats; newFeats = []; return f; }
 export function applyRewards(r, role) {
-  save.runs++; save.lesson = Math.min(3, save.lesson + 1); save.scrap += r.scrap; save.caches += r.caches; save.xp += r.xp; let ups = 0;
+  save.runs++; if (r.met) save.met[r.sector] = 1; save.lesson = Math.min(3, save.lesson + 1); save.scrap += r.scrap; save.caches += r.caches; save.xp += r.xp; let ups = 0;
   while (save.xp >= xpFor(save.level)) { save.xp -= xpFor(save.level); save.level++; save.caches++; ups++; }
   save.roles[role] ||= { runs: 0, wins: 0 }; save.roles[role].runs++;
   if (r.win) {

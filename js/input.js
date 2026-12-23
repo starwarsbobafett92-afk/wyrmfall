@@ -1,7 +1,7 @@
 // One input layer for keyboard, mouse, touch and controllers. Everything becomes a few named actions:
-// up/down/left/right, a (O), b (P), team (Space), menu, help, view, chat, prev, next, seat1-4.
+// up/down/left/right, a (O), b (P), team (Space), menu, help, view, chat, prev, next, seat1-5.
 import { $ } from './ui.js';
-const CODES = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyO: 'a', KeyP: 'b', Space: 'team', Escape: 'menu', KeyH: 'help', KeyV: 'view', Enter: 'chat', NumpadEnter: 'chat', Digit1: 'seat1', Digit2: 'seat2', Digit3: 'seat3', Digit4: 'seat4', Numpad1: 'seat1', Numpad2: 'seat2', Numpad3: 'seat3', Numpad4: 'seat4' };
+const CODES = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyO: 'a', KeyP: 'b', Space: 'team', Escape: 'menu', KeyH: 'help', KeyV: 'view', Enter: 'chat', NumpadEnter: 'chat', Digit1: 'seat1', Digit2: 'seat2', Digit3: 'seat3', Digit4: 'seat4', Digit5: 'seat5', Numpad5: 'seat5', Numpad1: 'seat1', Numpad2: 'seat2', Numpad3: 'seat3', Numpad4: 'seat4' };
 const BY_KEY = { w: 'up', s: 'down', a: 'left', d: 'right', o: 'a', p: 'b', ' ': 'team', h: 'help', v: 'view' };
 const PAD = ['a', 'b', 'help', 'team', 'prev', 'next', 'b', 'a', 'help', 'menu', null, 'view', 'up', 'down', 'left', 'right'];
 const LABEL = {

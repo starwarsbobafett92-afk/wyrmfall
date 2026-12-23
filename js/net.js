@@ -4,7 +4,7 @@ import { Sim } from './sim.js';
 import { ROLES, SECTOR, MODS, cleanProfile } from './data.js';
 import { npcProfile, reaction, reply } from './npc.js';
 import { VOTE_TIME, SAVE, makeOffers, npcPick, tally } from './vote.js';
-const PREFIX = 'wyrmfall-v2-', ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const MAX = ROLES.length, PREFIX = 'wyrmfall-v3-', ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), b => ABC[b % ABC.length]).join('');
 export const validCode = c => /^[A-Z0-9]{5}$/.test(c);
 
@@ -30,8 +30,8 @@ export class Session {
     conn.on('data', m => {
       if (!m || typeof m !== 'object' || this.closed) return;
       if (m.t === 'hello' && !p) {
-        if (this.players.size >= 4) this.removeNpc([...this.players.values()].reverse().find(x => x.npc)?.id); // a real friend takes an NPC's place
-        if (this.players.size >= 4) { conn.send({ t: 'full' }); setTimeout(() => conn.close(), 500); return; }
+        if (this.players.size >= MAX) this.removeNpc([...this.players.values()].reverse().find(x => x.npc)?.id); // a real friend takes an NPC's place
+        if (this.players.size >= MAX) { conn.send({ t: 'full' }); setTimeout(() => conn.close(), 500); return; }
         p = { id: this.nid++, ...cleanProfile(m.p), role: ROLES.find(r => ![...this.players.values()].some(x => x.role === r)), conn }; this.players.set(p.id, p); this.npcSkills();
         conn.send({ t: 'you', id: p.id }); this.lobby(); this.say(null, p.name + ' came aboard');
         if (this.sim) { this.sim.S.human[p.role] = true; conn.send({ t: 'start', cfg: this.runCfg, late: true }); } else if (this.vote) this.sendVote();
@@ -52,7 +52,7 @@ export class Session {
   // ----- crew votes: everyone aboard gets one vote on how to spend the shared fund -----
   startVote() {
     if (!this.host || this.sim || this.vote) return; const owner = this.players.get(this.cfg.shipOf) || this.players.get(0), offers = makeOffers(owner.ship, { ...owner.owned }, this.fund);
-    if (!offers.length) { this.say(null, 'The crew fund is too small for an upgrade. Finish a hunt to fill it.'); return; }
+    if (!offers.length) { this.say(null, 'The crew fund is too small for an upgrade. Finish a voyage to fill it.'); return; }
     const V = this.vote = { offers, by: {}, owner: owner.id, ends: performance.now() + VOTE_TIME * 1000 }; this.sendVote(); V.timer = setTimeout(() => this.endVote(V), VOTE_TIME * 1000);
     [...this.players.values()].filter(p => p.npc).forEach((p, i) => setTimeout(() => { if (this.vote === V && this.players.has(p.id)) { V.by[p.id] = npcPick(p.role, offers); this.sendVote(); this.checkVote(); } }, 1200 + i * 900 + Math.random() * 500));
   }
@@ -66,31 +66,35 @@ export class Session {
   humans() { return [...this.players.values()].filter(p => !p.npc).length; }
   // ----- NPC friends: they fill a seat and talk, and the auto-crew logic in the simulation does the work -----
   addNpc(f) {
-    if (!this.host || this.sim || this.players.size >= 4 || [...this.players.values()].some(p => p.npc && p.name === f.name)) return false;
+    if (!this.host || this.sim || this.players.size >= MAX || [...this.players.values()].some(p => p.npc && p.name === f.name)) return false;
     const free = ROLES.filter(r => ![...this.players.values()].some(p => p.role === r)), p = { id: this.nid++, ...npcProfile(f), role: free.includes(f.likes) ? f.likes : free[0] }; this.players.set(p.id, p); this.lobby(); return true;
   }
   removeNpc(id) { if (this.players.get(id)?.npc) { this.players.delete(id); this.npcSkills(); this.lobby(); } }
   npcSkills() { if (this.sim) this.sim.skill = Object.fromEntries([...this.players.values()].filter(p => p.npc).map(p => [p.role, p.likes === p.role ? .15 : .03])); }
-  chatter() { const now = performance.now(); for (const e of this.sim.ev) { const r = reaction(e, [...this.players.values()], this.sim); if (r && (r.force || now - (this.talked || 0) > 6500)) { this.talked = now; this.say(r.p, r.m); } } }
+  chatter() { const now = performance.now(); for (const e of this.sim.ev) { if (e.k === 'told') { const c = [...this.players.values()].find(p => p.role === 'comms'); this.say(c || { name: 'Comms', role: 'comms' }, e.m); continue; } const r = reaction(e, [...this.players.values()], this.sim); if (r && (r.force || now - (this.talked || 0) > 6500)) { this.talked = now; this.say(r.p, r.m); } } }
   say(p, m) { this.all({ t: 'chat', from: p ? p.name : null, role: p?.role, m }); }
   setCfg(o) { if (!this.host || this.sim) return; Object.assign(this.cfg, o); if (!SECTOR[this.cfg.sector]) this.cfg.sector = 'cinder'; this.cfg.mods = this.cfg.mods.filter(m => MODS[m]); this.lobby(); }
   lobby() { this.all({ t: 'lobby', code: this.code || null, cfg: this.cfg, fund: this.fund, lesson: this.lesson, players: [...this.players.values()].map(({ conn, said, seen, ...x }) => x) }); }
   launch() {
     if (!this.host || this.sim) return; if (this.vote) this.endVote(this.vote); const pl = [...this.players.values()], owner = this.players.get(this.cfg.shipOf) || pl[0], humans = {}; for (const x of pl) { delete x.seen; if (!x.npc) humans[x.role] = true; }
-    this.runCfg = { sector: this.cfg.sector, threat: this.cfg.threat, mods: this.cfg.mods, daily: this.cfg.daily, lesson: this.lesson, ship: owner.ship, captain: owner.name };
+    // Nobody picks a dragon. The voyage starts in one known region, usually the newest, and what lives there finds the ship.
+    const open = this.regions?.length ? this.regions : ['cinder'], regions = this.cfg.daily ? [this.cfg.sector] : open, start = this.cfg.daily || Math.random() < .5 ? regions[regions.length - 1] : regions[Math.floor(Math.random() * regions.length)];
+    this.runCfg = { sector: start, voyage: { regions }, threat: this.cfg.threat, mods: this.cfg.mods, daily: this.cfg.daily, lesson: this.lesson, ship: owner.ship, captain: owner.name };
     this.sim = new Sim({ ...this.runCfg, crews: pl.map(x => ({ relics: x.crew.relics, sets: x.sets })), humans });
-    this.npcSkills(); this.all({ t: 'start', cfg: this.runCfg }); this.clock();
+    this.npcSkills(); this.all({ t: 'start', cfg: { ...this.runCfg } }); this.clock();
   }
+  // Each player's picture is made for their seat, so nobody receives another station's secrets.
+  sendSnaps() { const f = this.sim.frames(); for (const p of this.players.values()) if (p.conn?.open) p.conn.send({ t: 'snap', d: f(p.role) }); this.on({ t: 'snap', d: f(this.players.get(0).role) }); }
   // A worker timer keeps the battle running when the host's tab is in the background.
   clock() {
     this.worker ||= new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),33)'], { type: 'text/javascript' })));
     let last = performance.now(), acc = 0, n = 0;
     this.worker.onmessage = () => {
       const sim = this.sim; if (!sim) return; const now = performance.now(); acc = Math.min(.25, acc + (now - last) / 1000); last = now;
-      if (this.paused && this.humans() === 1) { acc = 0; if (n++ % 6 === 0) this.all({ t: 'snap', d: sim.snapshot() }); return; } // paused, but the picture and prompts stay live
+      if (this.paused && this.humans() === 1) { acc = 0; if (n++ % 6 === 0) this.sendSnaps(); return; } // paused, but the picture and prompts stay live
       while (acc >= 1 / 30) { sim.step(1 / 30); acc -= 1 / 30; }
       if (n % 30 === 0) for (const p of [...this.players.values()]) if (p.seen && now - p.seen > 8000) { this.goners.get(p.conn)?.(); p.conn.close(); } // crashed or lost its connection
-      if (n++ % 2 === 0) { this.chatter(); this.all({ t: 'snap', d: sim.snapshot() }); }
+      if (n++ % 2 === 0) { this.chatter(); this.sendSnaps(); }
       if (sim.S.endT > (sim.S.phase === 'win' ? 7 : 5)) { const rewards = sim.rewards(); this.sim = null; this.worker.onmessage = null; this.fund += rewards.scrap; this.all({ t: 'end', r: rewards, fund: this.fund }); this.lobby(); }
     };
   }
@@ -106,7 +110,7 @@ export class Session {
     peer.on('open', () => {
       const c = this.conn = peer.connect(PREFIX + code, { reliable: true, serialization: 'json' });
       c.on('open', () => c.send({ t: 'hello', p: prof }));
-      c.on('data', m => { if (!m || typeof m !== 'object') return; ok = true; clearTimeout(timer); if (m.t === 'you') { this.id = m.id; this.code = code; } else if (m.t === 'full') fail('That ship already has a crew of four.'); else { if (m.t === 'snap' && performance.now() - (this.beat || 0) > 1500) { this.beat = performance.now(); c.send({ t: 'hb' }); } this.on(m); } });
+      c.on('data', m => { if (!m || typeof m !== 'object') return; ok = true; clearTimeout(timer); if (m.t === 'you') { this.id = m.id; this.code = code; } else if (m.t === 'full') fail('That ship already has a full crew of five.'); else { if (m.t === 'snap' && performance.now() - (this.beat || 0) > 1500) { this.beat = performance.now(); c.send({ t: 'hb' }); } this.on(m); } });
       c.on('close', () => fail('Lost the link to the host ship.'));
       c.on('iceStateChanged', s => { if (s === 'failed') fail('Lost the link to the host ship.'); });
     });
