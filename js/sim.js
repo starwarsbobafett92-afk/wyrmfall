@@ -30,7 +30,8 @@ export function stepShip(sh, inp, S, dt) {
 export class Sim {
   // cfg: { ship, crews:[...], sector, threat, mods:[], humans:{role:bool} }
   constructor(cfg) {
-    this.cfg = cfg; this.sec = SECTOR[cfg.sector]; this.ev = []; this.nid = 1; this.bot = {}; this.heaves = 0;
+    this.cfg = cfg; this.sec = SECTOR[cfg.sector]; this.ev = []; this.nid = 1; this.bot = {}; this.skill = {}; // skill: extra ability per station from NPC friends
+     this.heaves = 0;
     const st = computeStats(cfg.ship, cfg.crews), T = cfg.threat, mods = cfg.mods || [];
     this.mod = k => mods.includes(k);
     this.dmgMul = (1 + .27 * (T - 1)) * [1.25, 1.75, 2.3, 2.8, 3.1, 3.5][this.secIndex()];
@@ -50,6 +51,7 @@ export class Sim {
     this.next = 3; this.lastAtk = null; this.windDmg = 0; this.debrisT = 6; this.pickT = 12;
   }
   secIndex() { return ['cinder', 'umbral', 'rime', 'tempest', 'ossuary', 'solar'].indexOf(this.sec.id); }
+  sk(r) { return this.skill[r] || 0; }
   emit(k, o) { this.ev.push({ k, ...o }); }
   human(r) { return !!this.S.human[r]; }
 
@@ -294,7 +296,7 @@ export class Sim {
     const th = S.threat;
     if (!this.human('pilot')) {
       let ax = -sh.x * .02, ay = -sh.y * .02, roll = false;
-      for (const e of S.ents) { if (e.z > 0 || e.z < -62 || e.vz <= 0) continue; const pk = !["fb", "ast", "min"].includes(e.k); if (!pk && (e.i * 7919 % 100) < 55) continue; /* auto-crew misses some threats */ const tt = -e.z / e.vz, dx = e.x + e.vx * tt - sh.x, dy = e.y + e.vy * tt - sh.y, dist = Math.hypot(dx, dy);
+      for (const e of S.ents) { if (e.z > 0 || e.z < -62 || e.vz <= 0) continue; const pk = !["fb", "ast", "min"].includes(e.k); if (!pk && (e.i * 7919 % 100) < 55 - this.sk('pilot') * 100) continue; /* auto-crew misses some threats */ const tt = -e.z / e.vz, dx = e.x + e.vx * tt - sh.x, dy = e.y + e.vy * tt - sh.y, dist = Math.hypot(dx, dy);
         if (['scrap', 'torp', 'cool', 'patch', 'cache'].includes(e.k)) { if (dist < 24) { ax += clamp(dx * .12, -.6, .6); ay += clamp(dy * .12, -.6, .6); } }
         else if (dist < e.r + 4.5 && tt < 1.3) { const f = 1.5 / (tt + .3); ax -= Math.sign(dx || rnd(-1, 1)) * f; ay -= Math.sign(dy || rnd(-1, 1)) * f * .7; } }
       if (th?.lane) { if (b.seq !== th.seq) { b.seq = th.seq; b.sees = Math.random() < (this.human('captain') ? .15 : .72); }
@@ -306,7 +308,7 @@ export class Sim {
       if (g.over > 0) { if (!g.ventTry && g.over / 3.2 < .5) { if (Math.random() < .3) this.act('gunner', 'vent'); else g.ventTry = true; } }
       else if (b.g <= 0 && !b.rest) { b.g = 1 / w.rate; if (g.heat > 86) b.rest = true;
         const near = S.ents.filter(e => ['fb', 'ast', 'min'].includes(e.k) && e.z < -6 && (e.k === 'min' || e.z > -42 && Math.hypot(e.x - sh.x, e.y - sh.y) < 9)).sort((p, q) => q.z - p.z)[0];
-        const hit = Math.random() < (near ? .38 : .62);
+        const hit = Math.random() < (near ? .38 : .62) + this.sk('gunner');
         if (near && Math.random() < .7) this.shoot(hit ? near.i : null, null, [near.x + (hit ? 0 : rnd(-3, 3)), near.y, near.z]);
         else { const p = S.weak && Math.random() < .5 ? S.weak.p : pickOf(['chest', 'wingL', 'head', 'tail']); this.shoot(hit ? 'd' : null, p, [S.d.x + rnd(-5, 5), S.d.y + rnd(-4, 4), S.d.z]); } }
       if (g.heat < 25) b.rest = false;
@@ -315,11 +317,11 @@ export class Sim {
     }
     if (!this.human('engineer')) {
       b.e = (b.e ?? 2) - dt; if (b.e <= 0) { b.e = 2.1; const worst = Object.keys(S.sys).sort((p, q) => S.sys[p] - S.sys[q])[0]; if (S.sys[worst] < 85) this.act('engineer', 'fix', { s: worst, q: Math.random() < .35 ? 2 : 1 }); if (S.temp > 65) this.act('engineer', 'cool'); if (S.d.stun > 1 && S.temp < 40) this.act('engineer', 'over', 'wpn'); }
-      if (th && b.pseq !== th.seq && th.max - th.t > 1.4) { b.pseq = th.seq; if (Math.random() < (this.human('captain') ? .2 : .55)) this.act('engineer', 'pol', th.e); }
+      if (th && b.pseq !== th.seq && th.max - th.t > 1.4) { b.pseq = th.seq; if (Math.random() < (this.human('captain') ? .2 : .55) + this.sk('engineer')) this.act('engineer', 'pol', th.e); }
       if (th && S.relay.elem && S.pol !== th.e && Math.random() < dt * 1.5) this.act('engineer', 'pol', th.e);
     }
     if (!this.human('captain')) {
-      if (th && !th.live && b.cseq !== th.seq && th.max - th.t > 1.3) { b.cseq = th.seq; b.sing = Math.random() < .62; if (Math.random() < .8) this.act('captain', 'relay', 'lane'); setTimeoutSim(this, .8, () => Math.random() < .75 && this.act('captain', 'relay', 'elem')); }
+      if (th && !th.live && b.cseq !== th.seq && th.max - th.t > 1.3) { b.cseq = th.seq; b.sing = Math.random() < .62; if (Math.random() < .8 + this.sk('captain')) this.act('captain', 'relay', 'lane'); setTimeoutSim(this, .8, () => Math.random() < .75 && this.act('captain', 'relay', 'elem')); }
       if (S.song && b.sing) { b.n = (b.n ?? .8) - dt; if (b.n <= 0) { b.n = .72; this.act('captain', 'note', S.song.seq[S.song.i]); } }
       b.s = (b.s ?? 8) - dt; if (b.s <= 0) { b.s = rnd(17, 24) / S.st.scan; this.act('captain', 'scan'); }
       b.c = (b.c ?? 5) - dt; if (b.c <= 0) { b.c = 4; if (S.hull < S.st.hull * .55) this.act('captain', 'call', 'drones'); else if (S.resolve > 85) this.act('captain', 'call', pickOf(['wing', 'supply'])); if (S.orderCd <= 0) this.act('captain', 'order', th && !th.live ? 'brace' : 'focus'); }

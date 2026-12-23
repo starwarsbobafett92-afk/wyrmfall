@@ -18,10 +18,11 @@ class App {
   me() { return this.lobby?.players.find(p => p.id === this.meId()); }
   showHangar() { if (this.inBattle) return; const pl = this.lobby?.players, mine = cleanProfile(profile()); this.world.hangar(mine, pl?.length ? pl.map(p => p.id === this.meId() ? { ...mine, role: p.role } : { ...cleanProfile(p), role: p.role }) : [{ ...mine, role: 'captain' }]); }
   enterHangar() { this.session?.close(); this.lobby = null; this.session = new Session(m => this.on(m)); this.menus.mode = 'hangar'; this.session.startHost(profile(), false); this.menus.open('hunt'); }
+  playSolo() { this.enterHangar(); this.menus.findFriends(); }
   joinCrew(code) { this.session?.close(); this.lobby = null; this.session = new Session(m => this.on(m)); this.menus.waiting('Hailing ship ' + code + '…'); this.session.join(code, profile()); }
   leave() { this.session?.close(); this.session = null; this.lobby = null; this.endBattle(); $('#modal').hidden = true; if (location.search) history.replaceState(null, '', location.pathname); this.menus.title(); }
   sendProfile() { this.session?.send({ t: 'prof', p: profile() }); }
-  takeSeat(r) { const p = this.lobby?.players.find(x => x.role === r); if (p) { if (p.id !== this.meId()) { toast(p.name + ' has that station.'); play('deny'); } return; } this.session.send({ t: 'role', r }); play('click'); }
+  takeSeat(r) { const p = this.lobby?.players.find(x => x.role === r); if (p) { if (p.id !== this.meId() && !p.npc) { toast(p.name + ' has that station.'); play('deny'); return; } if (p.id === this.meId()) return; } this.session.send({ t: 'role', r }); play('click'); }
   toggleView() { this.world.view = this.world.view === 'bridge' ? 'chase' : 'bridge'; play('click'); }
   rage(n) { setMood(n >= 3 ? 'rage' : 'battle'); }
   endBattle() { this.inBattle = false; this.stations.stop(); hum(false); setMood('hangar'); document.body.classList.remove('battle'); $('#chat').hidden = true; }
@@ -41,7 +42,7 @@ class App {
   }
   openChat() { const c = $('#chat'), i = c.querySelector('input'); c.hidden = false; i.value = ''; i.focus(); }
   pauseMenu() {
-    const b = $('#modal'); if (!b.hidden) { b.hidden = true; return; } const host = this.session?.host, solo = this.lobby?.players.length === 1; play('click');
+    const b = $('#modal'); if (!b.hidden) { b.hidden = true; return; } const host = this.session?.host, solo = this.lobby?.players.filter(p => !p.npc).length === 1; play('click');
     fill(b, h('div.pause', {}, h('h2', {}, solo ? 'Paused' : 'Menu'), solo ? null : h('p.dim', {}, 'The fight continues while this is open.'), h('button.primary.huge', { onclick: () => { b.hidden = true; } }, 'Back to station'), h('label.field.inline', {}, 'Effects ', h('input', { type: 'range', min: 0, max: 1, step: .05, value: save.opts.vol, oninput: e => { save.opts.vol = +e.target.value; volumes(save.opts.vol, save.opts.music); store(); } })), h('label.field.inline', {}, 'Music ', h('input', { type: 'range', min: 0, max: 1, step: .05, value: save.opts.music, oninput: e => { save.opts.music = +e.target.value; volumes(save.opts.vol, save.opts.music); store(); } })), host ? h('button.danger', { onclick: () => { b.hidden = true; this.session.abort(); } }, 'Abandon hunt') : h('button.danger', { onclick: () => this.leave() }, 'Leave crew'))); b.hidden = false;
   }
 }

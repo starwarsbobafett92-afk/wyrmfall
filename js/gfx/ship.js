@@ -1,5 +1,5 @@
 // Modular ship: every equipped module adds its own geometry. The ship points towards -z.
-import { THREE, put, box, cyl, cone, ball, taper, lam, flat, lit, addMat, glow, blade, canvas, mix, hue, worldUV, shellMat } from './kit.js';
+import { THREE, put, box, cyl, cone, ball, taper, lam, flat, lit, addMat, glow, canvas, mix, hue, worldUV, shellMat } from './kit.js';
 import { BY_ID } from '../data.js';
 
 function hullTex(paint, pattern) {
@@ -19,7 +19,7 @@ function hullTex(paint, pattern) {
 }
 
 export function buildShip(cfg) {
-  const g = new THREE.Group(), paint = BY_ID[cfg.paint].c, [cA, cB, cC] = paint, trail = BY_ID[cfg.trail].c, ram = BY_ID[cfg.ram].c, lv = id => cfg.lv?.[id] || 1;
+  const g = new THREE.Group(), paint = BY_ID[cfg.paint].c, [cA, cB, cC] = paint, trail = BY_ID[cfg.trail].c, nova = BY_ID[cfg.strike].c, lv = id => cfg.lv?.[id] || 1;
   const hull = lam(hullTex(paint, cfg.pattern)), trim = flat(cB), acc = flat(cC), dark = flat('#23272e'), metal = flat('#7d8791'), glass = new THREE.MeshPhongMaterial({ color: '#0d2233', emissive: '#123d5c', shininess: 120, specular: '#bfe6ff', flatShading: true });
   const win = lit('#ffe7a8', 1.1), anim = [], flames = [], muzzles = []; const P = (geo, mat, ...a) => put(g, mat === hull && geo.type === 'BoxGeometry' ? worldUV(geo) : geo, mat, ...a), both = (f) => { f(1); f(-1); };
   const H = {}; // hardpoints set by the frame
@@ -87,15 +87,14 @@ export function buildShip(cfg) {
   // reactor glow vents and core upgrade strips
   const rc = { rx_core: '#ff9a4a', rx_twin: '#ffd05a', rx_cryo: '#a4f0ff', rx_star: '#fff2b0' }[cfg.reactor]; for (let i = 0; i < 2 + lv(cfg.reactor); i++) both(s => P(box(.06, .16, .3), lit(rc, 1.3), s * .55, ty - .05, tz - .9 - i * .4));
   for (let i = 1; i < lv(cfg.frame); i++) both(s => P(taper(.35, .3, .2, .15, 2.2), acc, s * (H.gun[0] * .62), -.45 - i * .12, .5));
-  // the ram: a ship-sized energy blade lit during Crew Strikes
-  const sword = blade(hue(ram), 11, .14); sword.position.set(...H.nose); sword.rotation.x = -Math.PI / 2; sword.visible = false; g.add(sword); P(cyl(.16, .2, .7, 8), metal, H.nose[0], H.nose[1], H.nose[2] + .1, Math.PI / 2);
+  // nova emitter on the bow, tinted by the equipped nova shot
+  P(new THREE.TorusGeometry(.3, .06, 5, 12), lit(hue(nova), 1.2), H.nose[0], H.nose[1], H.nose[2] - .2); P(cyl(.16, .2, .7, 8), metal, H.nose[0], H.nose[1], H.nose[2] + .1, Math.PI / 2);
   const bubble = P(new THREE.SphereGeometry(H.rad, 20, 14), shellMat('#58b4ff')); bubble.scale.set(1, .62, 1.12); bubble.visible = false;
 
-  g.userData = { muzzles, nose: H.nose, sword, bubble, flash: 0,
+  g.userData = { muzzles, nose: H.nose, bubble, flash: 0,
     update(t, dt, st = {}) {
       for (const a of anim) a(t, st); const thr = st.thrust ?? .6, c = hue(trail, t);
       for (const f of flames) { const k = (.55 + thr * .7) * (.9 + Math.random() * .2); f.f.scale.set(1, k, 1); f.c.scale.set(1, k, 1); f.f.position.z = f.z + 1.2 * f.len * k; f.c.position.z = f.z + .75 * f.len * k; f.s.material.opacity = .25 + thr * .3; if (trail === 'prism') { f.f.material.color.set(c); f.s.material.color.set(c); } }
-      if (sword.visible) { if (ram === 'prism') sword.userData.tint(hue(ram, t * 4)); }
       this.flash = Math.max(0, this.flash - dt * 2.5); bubble.visible = this.flash > .01; bubble.material.uniforms.o.value = this.flash;
     } };
   return g;

@@ -2,7 +2,7 @@
 
 **Play it: https://starwarsbobafett92-afk.github.io/wyrmfall/**
 
-A co-op browser game for one to four players. You crew a single starship, a galactic dragon attacks, and nobody can win from one chair. The look is early-2000s 3D: chunky models, moody metal rooms, glowing energy blades.
+A co-op browser game for one to four players. You crew a single starship, a galactic dragon attacks, and nobody can win from one chair. The look is early-2000s 3D: chunky models, moody metal rooms, glowing consoles.
 
 ## Play with friends
 
@@ -10,7 +10,11 @@ A co-op browser game for one to four players. You crew a single starship, a gala
 2. Send the invite link, or the five-character code, to up to three friends.
 3. Everyone picks a station. The host picks a hunt and launches.
 
-Empty stations are run by auto-crew, so you can also play alone and hop between stations with `1` to `4`. Friends can join mid-hunt.
+## Play solo
+
+Press **Play solo: find NPC friends**. The search turns up computer-played crewmates, each with a favourite station; invite the ones you like or fill the crew at once. They work their stations, call out attacks and answer chat. Press `1` to `4` to swap seats with them at any time, and the game pauses while the help card or menu is open. A real friend who joins takes an NPC's place.
+
+Empty stations are run by auto-crew. Friends can join mid-hunt.
 
 ## Stations
 
@@ -27,7 +31,7 @@ The information is split on purpose. Only Command sees which lane the dragon's b
 
 ## Things to collect
 
-146 items: ship modules in eight slots (each changes the ship's model and its stats, and many change the bridge), six sets of relics, paint, patterns, engine trails, energy blades, headgear, uniforms, bridge themes and trinkets. There are six dragons, ten threat levels, hunt modifiers and a daily hunt. Loot is only ever earned by playing.
+146 items: ship modules in eight slots (each changes the ship's model and its stats, and many change the bridge), six sets of relics, paint, patterns, engine trails, nova shots, headgear, uniforms, bridge themes and trinkets. There are six dragons, ten threat levels, hunt modifiers and a daily hunt. Loot is only ever earned by playing.
 
 Progress is saved in your browser. Settings has a save code for moving it to another device.
 
@@ -42,6 +46,7 @@ The host's browser runs the simulation and crewmates connect directly to it over
 | `js/data.js` | Every item, dragon, sector and stat |
 | `js/sim.js` | The battle rules and auto-crew |
 | `js/net.js` | Hosting and joining |
+| `js/npc.js` | NPC friends and their lines |
 | `js/stations.js` | The four consoles and the HUD |
 | `js/menus.js`, `js/save.js` | Hangar, loot and progress |
 | `js/gfx/` | Ships, dragons, bridges, crew and rendering |

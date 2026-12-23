@@ -9,7 +9,8 @@ function normalise(o) {
   s.name = cleanText(s.name, 16, f.name); for (const k of ['scrap', 'dust', 'caches', 'xp', 'level', 'pity', 'runs', 'wins']) s[k] = Math.floor(num(s[k]));
   s.items = Object.fromEntries(Object.entries(s.items || {}).filter(([k]) => Object.hasOwn(BY_ID, k)).map(([k, v]) => [k, Math.min(3, Math.max(1, Math.floor(num(v, 1))))]));
   for (const i of STARTERS) s.items[i] ||= 1;
-  s.ship = Object.assign(f.ship, s.ship); s.crew = Object.assign(f.crew, s.crew); s.opts = Object.assign(f.opts, s.opts);
+  s.ship = Object.assign(f.ship, s.ship); if (s.ship.ram) { s.ship.strike = s.ship.ram; delete s.ship.ram; } // older saves
+  s.crew = Object.assign(f.crew, s.crew); delete s.crew.blade; s.opts = Object.assign(f.opts, s.opts);
   for (const k of ['beaten', 'feats', 'roles', 'best', 'seenHelp']) if (!s[k] || typeof s[k] !== 'object') s[k] = {};
   s.fresh = Array.isArray(s.fresh) ? s.fresh.filter(i => s.items[i]) : [];
   for (const slot in SLOTS) if (!s.items[s.ship[slot]]) s.ship[slot] = f.ship[slot];

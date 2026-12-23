@@ -180,12 +180,12 @@ add('trail', [
   { id:'t_violet',name:'Violet Wake',rar:'rare',c:'#a65cff' },{ id:'t_white',name:'White Dwarf',rar:'rare',c:'#e9f3ff' },
   { id:'t_rose',name:'Rose Comet',rar:'epic',c:'#ff6fb5' },{ id:'t_prism',name:'Prism Stream',rar:'legendary',c:'prism' },
 ]);
-add('blade', [
-  { id:'b_azure',name:'Azure Blade',rar:'common',c:'#3a8bff' },{ id:'b_verdant',name:'Verdant Blade',rar:'common',c:'#38ff5c' },
-  { id:'b_amber',name:'Amber Blade',rar:'uncommon',c:'#ffae2b' },{ id:'b_cyan',name:'Tidal Blade',rar:'uncommon',c:'#2be8ff' },
-  { id:'b_violet',name:'Dusk Blade',rar:'rare',c:'#a044ff' },{ id:'b_scarlet',name:'Scarlet Blade',rar:'rare',c:'#ff2b2b' },
-  { id:'b_rose',name:'Rosefire Blade',rar:'epic',c:'#ff5fae' },{ id:'b_white',name:'Dawn Blade',rar:'epic',c:'#f4f7ff' },
-  { id:'b_prism',name:'Prismatic Blade',rar:'legendary',c:'prism' },
+add('strike', [
+  { id:'b_azure',name:'Azure Nova',rar:'common',c:'#3a8bff' },{ id:'b_verdant',name:'Verdant Nova',rar:'common',c:'#38ff5c' },
+  { id:'b_amber',name:'Amber Nova',rar:'uncommon',c:'#ffae2b' },{ id:'b_cyan',name:'Tidal Nova',rar:'uncommon',c:'#2be8ff' },
+  { id:'b_violet',name:'Dusk Nova',rar:'rare',c:'#a044ff' },{ id:'b_scarlet',name:'Scarlet Nova',rar:'rare',c:'#ff2b2b' },
+  { id:'b_rose',name:'Rosefire Nova',rar:'epic',c:'#ff5fae' },{ id:'b_white',name:'Dawn Nova',rar:'epic',c:'#f4f7ff' },
+  { id:'b_prism',name:'Prismatic Nova',rar:'legendary',c:'prism' },
 ]);
 add('helm', [
   { id:'h_none',name:'Regulation Haircut',rar:'common' },{ id:'h_visor',name:'Flight Visor',rar:'common' },
@@ -220,7 +220,7 @@ add('trinket', [
 export const ITEMS = ITEMS_LIST;
 export const BY_ID = Object.fromEntries(ITEMS.map(i => [i.id, i]));
 export const CAT_NAMES = { module:'Ship modules', relic:'Relics', paint:'Hull paint', pattern:'Hull patterns', trail:'Engine trails',
-  blade:'Energy blades', helm:'Headgear', suit:'Uniforms', theme:'Bridge themes', trinket:'Bridge trinkets' };
+  strike:'Nova shots', helm:'Headgear', suit:'Uniforms', theme:'Bridge themes', trinket:'Bridge trinkets' };
 export const STARTERS = ['fr_lantern','en_twin','wp_pulse','hv_std','sh_basic','sn_dish','co_basic','rx_core','p_academy','pt_none','pt_stripe',
   't_blue','b_azure','b_verdant','h_none','h_visor','s_cadet','s_sand','th_steel','k_none','k_mug'];
 
@@ -298,9 +298,9 @@ export const FEATS = [
 ];
 
 export const DEFAULT_SHIP = () => ({ name:'Lantern', frame:'fr_lantern', engine:'en_twin', weapon:'wp_pulse', heavy:'hv_std', shield:'sh_basic',
-  sensor:'sn_dish', core:'co_basic', reactor:'rx_core', paint:'p_academy', pattern:'pt_stripe', trail:'t_blue', theme:'th_steel', ram:'b_azure',
+  sensor:'sn_dish', core:'co_basic', reactor:'rx_core', paint:'p_academy', pattern:'pt_stripe', trail:'t_blue', theme:'th_steel', strike:'b_azure',
   trinkets:['k_mug','k_none','k_none'], lv:{}, trophies:[] });
-export const DEFAULT_CREW = () => ({ helm:'h_visor', suit:'s_cadet', blade:'b_azure', relics:[null,null,null] });
+export const DEFAULT_CREW = () => ({ helm:'h_visor', suit:'s_cadet', relics:[null,null,null] });
 
 const BASE = { hull:100, shield:60, regen:2, speed:1, dmg:1, cool:1, torp:1, torpMax:4, pips:8, repair:1, scan:1, warn:0, luck:0, sync:1,
   crit:0, res:0, resolve:1, salvage:0, roll:1, song:0 };
@@ -349,10 +349,10 @@ export function cleanProfile(p = {}) {
   p = p || {}; const d = DEFAULT_SHIP(), s = p.ship || {}, c = p.crew || {}, dc = DEFAULT_CREW(), ship = { name: cleanText(s.name, 18, d.name), lv: {} };
   for (const slot of Object.keys(SLOTS)) { ship[slot] = pick(s[slot], i => i.slot === slot, d[slot]); ship.lv[ship[slot]] = Math.min(3, Math.max(1, Math.floor(Number(s.lv?.[ship[slot]])) || 1)); }
   for (const k of ['paint', 'pattern', 'trail', 'theme']) ship[k] = pick(s[k], i => i.cat === k, d[k]);
-  ship.ram = pick(s.ram, i => i.cat === 'blade', d.ram);
+  ship.strike = pick(s.strike ?? s.ram, i => i.cat === 'strike', d.strike);
   ship.trinkets = [0, 1, 2].map(i => pick(s.trinkets?.[i], x => x.cat === 'trinket', 'k_none'));
   ship.trophies = SECTORS.map(x => x.id).filter(id => Array.isArray(s.trophies) && s.trophies.includes(id));
-  const crew = {}; for (const k of ['helm', 'suit', 'blade']) crew[k] = pick(c[k], i => i.cat === k, dc[k]);
+  const crew = {}; for (const k of ['helm', 'suit']) crew[k] = pick(c[k], i => i.cat === k, dc[k]);
   crew.relics = [...new Set([0, 1, 2].map(i => pick(c.relics?.[i], x => x.cat === 'relic', null)).filter(Boolean))];
   const sets = Object.keys(SETS).filter(k => Array.isArray(p.sets) && p.sets.includes(k));
   return { name: cleanText(p.name, 16, 'Cadet'), level: Math.min(999, Math.max(0, Math.floor(Number(p.level)) || 0)), ship, crew, sets };

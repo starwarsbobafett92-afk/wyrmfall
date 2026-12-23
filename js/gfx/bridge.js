@@ -1,9 +1,9 @@
 // The bridge interior and the crew. Theme, command core, reactor, sensors, trinkets and trophies all change the room.
-import { THREE, put, box, cyl, cone, ball, taper, lam, flat, lit, addMat, glow, blade, panelTex, grateTex, canvas, mix, hue, label, worldUV } from './kit.js';
+import { THREE, put, box, cyl, cone, ball, taper, lam, flat, lit, addMat, glow, panelTex, grateTex, canvas, mix, hue, label, worldUV } from './kit.js';
 import { BY_ID, ROLE_INFO, SECTOR, ROLES } from '../data.js';
 
-export function buildCrew(c, { sit = false, drawn = false } = {}) {
-  const g = new THREE.Group(), [a, b] = BY_ID[c.suit].c, suit = flat(a), trim = flat(b), skinM = flat('#c49a78'), dark = flat('#22252b'), gold = flat('#d6a63a'), bc = BY_ID[c.blade].c;
+export function buildCrew(c, { sit = false } = {}) {
+  const g = new THREE.Group(), [a, b] = BY_ID[c.suit].c, suit = flat(a), trim = flat(b), skinM = flat('#c49a78'), dark = flat('#22252b'), gold = flat('#d6a63a');
   const body = new THREE.Group(); g.add(body); const robe = ['s_sand', 's_violet'].includes(c.suit);
   put(body, taper(.44, .6, .4, .56, .26), suit, 0, 1.18); put(body, box(.46, .09, .3), trim, 0, .9); put(body, box(.13, .52, .02), trim, 0, 1.2, -.145); put(body, box(.6, .13, .3), trim, 0, 1.43);
   const H = new THREE.Group(); H.position.set(0, 1.62, 0); body.add(H); put(H, taper(.23, .28, .21, .25, .25), skinM); put(H, box(.05, .035, .02), dark, .055, .02, -.128); put(H, box(.05, .035, .02), dark, -.055, .02, -.128);
@@ -20,9 +20,7 @@ export function buildCrew(c, { sit = false, drawn = false } = {}) {
   const arms = [1, -1].map(s => { const A = new THREE.Group(); A.position.set(s * .3, 1.42, 0); put(A, box(.14, .36, .16), suit, 0, -.17); put(A, box(.11, .32, .13), robe ? suit : trim, 0, -.45, -.03, .15); put(A, box(.09, .1, .1), dark, 0, -.64, -.06); body.add(A); return A; });
   if (robe) put(body, cyl(.24, .38, .85, 7), suit, 0, .5); const legs = [1, -1].map(s => { const L = new THREE.Group(); L.position.set(s * .12, .88, 0); const th = put(L, box(.17, .44, .19), robe ? suit : dark, 0, -.2), sh = put(L, box(.15, .44, .17), dark, 0, -.62); if (sit) { th.position.set(0, -.05, -.2); th.rotation.x = Math.PI / 2; sh.position.set(0, -.3, -.42); } body.add(L); return L; });
   if (sit) { body.position.y = -.42; arms.forEach(A => A.rotation.x = 1.05); if (robe) body.children.forEach(m => { if (m.geometry?.type === 'CylinderGeometry') m.visible = false; }); }
-  const hilt = put(new THREE.Group(), cyl(.024, .028, .24, 7), flat('#aab4bd')); let sword;
-  if (drawn) { const h = new THREE.Group(); h.position.set(0, -.68, -.08); h.add(hilt); sword = blade(hue(bc), 1.05); sword.position.y = .12; h.add(sword); h.rotation.set(-1.15, 0, .3); arms[0].add(h); arms[0].rotation.x = .75; } else { hilt.position.set(.25, .86, 0); body.add(hilt); }
-  g.userData.update = t => { body.scale.y = 1 + Math.sin(t * 1.7 + a.length) * .006; H.rotation.y = Math.sin(t * .6) * .18; if (sit) arms.forEach((A, i) => A.rotation.x = 1.05 + Math.sin(t * 5 + i * 2) * .05); if (sword) { if (bc === 'prism') sword.userData.tint(hue(bc, t)); sword.scale.set(1 + Math.random() * .12, 1, 1 + Math.random() * .12); } if (g.userData.halo) g.userData.halo.rotation.z = t; };
+  g.userData.update = t => { body.scale.y = 1 + Math.sin(t * 1.7 + a.length) * .006; H.rotation.y = Math.sin(t * .6) * .18; if (sit) arms.forEach((A, i) => A.rotation.x = 1.05 + Math.sin(t * 5 + i * 2) * .05); if (g.userData.halo) g.userData.halo.rotation.z = t; };
   return g;
 }
 

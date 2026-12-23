@@ -1,5 +1,5 @@
 // Renders a small picture of each item from its real 3D model, one per frame, and caches it.
-import { THREE, put, box, cyl, cone, ball, flat, lit, glow, blade, hue, mix, dispose } from './kit.js';
+import { THREE, put, box, cyl, cone, ball, flat, lit, glow, hue, mix, dispose } from './kit.js';
 import { BY_ID, SETS, RARITY, DEFAULT_SHIP, DEFAULT_CREW, SECTOR } from '../data.js';
 import { buildShip } from './ship.js';
 import { buildCrew, buildBridge, trinket } from './bridge.js';
@@ -25,9 +25,11 @@ function model(it) {
     if (it.slot === 'core') { dispose(g); s.theme = 'th_steel'; const b = buildBridge(s, {}); b.userData.update(1, .1, null); at(2.2, 3.6, -1.6, 0, 1, 2.2); return b; } at(...v); return g; }
   if (it.cat === 'theme') { const s = DEFAULT_SHIP(); s.theme = it.id; const b = buildBridge(s, {}); b.userData.update(1, .1, null); at(.6, 2.9, 3.6, -.3, 1.6, -4); return b; }
   if (it.cat === 'helm' || it.cat === 'suit') { const c = DEFAULT_CREW(); c.helm = it.cat === 'helm' ? it.id : 'h_none'; if (it.cat === 'suit') c.suit = it.id; const g = buildCrew(c); it.cat === 'helm' ? at(.36, 1.8, -.95, 0, 1.66, 0) : at(.9, 1.5, -3, 0, 1, 0); return g; }
-  if (it.cat === 'blade') { const g = new THREE.Group(), b = blade(hue(it.c, 1.7), 1.5, .035); put(b, cyl(.05, .055, .4, 8), flat('#aab4bd'), 0, -.2); b.position.set(-.55, -.45, 0); b.rotation.z = -.9; g.add(b); at(0, 0, 2.6); return g; }
+  if (it.cat === 'strike') { const g = new THREE.Group(), c = hue(it.c, 1.7); put(g, ball(.42, 1), lit(mix(c, '#ffffff', .35), 1.2)); g.add(glow(c, 2.6, 1)); for (const a of [0, 1.1, 2.2]) put(g, new THREE.TorusGeometry(.72, .03, 4, 20), lit(c, 1), 0, 0, 0, a, a * .7); at(0, 0, 3.4); return g; }
   if (it.cat === 'trinket') { const g = trinket(it.id); g.userData.update?.(1); at(.35, .4, .75, 0, .15, 0); return g; }
   const g = relicModel(it); at(1.4, 1.1, 2.9); return g;
 }
-function pump() { const j = queue.shift(); if (!j) { busy = false; return; } if (!cache.has(j.id)) { try { if (!r) init(); const m = model(BY_ID[j.id]); scene.add(m); r.render(scene, cam); cache.set(j.id, r.domElement.toDataURL('image/png')); dispose(m); } catch (e) { console.warn('thumbnail', j.id, e); cache.set(j.id, ''); } } j.img.src = cache.get(j.id); setTimeout(pump, 12); }
+// Head-and-shoulders picture of a crew member.
+export function portrait(key, crew, img) { if (cache.has(key)) { img.src = cache.get(key); return; } queue.push({ id: key, crew, img }); if (!busy) { busy = true; setTimeout(pump, 30); } }
+function pump() { const j = queue.shift(); if (!j) { busy = false; return; } if (!cache.has(j.id)) { try { if (!r) init(); let m; if (j.crew) { m = buildCrew(j.crew); cam.position.set(.4, 1.75, -1.5); cam.lookAt(0, 1.5, 0); } else m = model(BY_ID[j.id]); scene.add(m); r.render(scene, cam); cache.set(j.id, r.domElement.toDataURL('image/png')); dispose(m); } catch (e) { console.warn('thumbnail', j.id, e); cache.set(j.id, ''); } } j.img.src = cache.get(j.id); setTimeout(pump, 12); }
 export function thumb(id, img) { if (cache.has(id)) { img.src = cache.get(id); return; } queue.push({ id, img }); if (!busy) { busy = true; setTimeout(pump, 30); } }

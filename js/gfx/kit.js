@@ -43,11 +43,6 @@ export const cone = (r, h, n = 6) => new THREE.ConeGeometry(r, h, n);
 export const ball = (r, d = 1) => new THREE.IcosahedronGeometry(r, d);
 // Box whose front (-z) face is w2 x h2 and shifted by (dx,dy): the basic low-poly hull piece.
 export function taper(w1, h1, w2, h2, d, dx = 0, dy = 0) { const g = box(1, 1, d), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const f = p.getZ(i) < 0; p.setX(i, p.getX(i) * (f ? w2 : w1) + (f ? dx : 0)); p.setY(i, p.getY(i) * (f ? h2 : h1) + (f ? dy : 0)); } g.computeVertexNormals(); return g; }
-// Energy blade: white-hot core inside a coloured halo.
-export function blade(color, len = 1, r = .022) {
-  const g = new THREE.Group(), core = put(g, cyl(r, r, len, 6), lit('#ffffff', 1.15), 0, len / 2), halo = put(g, cyl(r * 2.3, r * 2.3, len * 1.03, 8), addMat(color, .85), 0, len / 2), wide = put(g, cyl(r * 5, r * 5, len * 1.05, 8), addMat(color, .3), 0, len / 2);
-  g.userData.tint = c => { halo.material.color.set(c); wide.material.color.set(c); }; g.userData.core = core; return g;
-}
 export function dispose(o) { o.traverse(m => { m.geometry?.dispose?.(); for (const x of [].concat(m.material || [])) { if (x.map && x.map !== glowT) x.map.dispose(); x.dispose(); } }); o.parent?.remove(o); }
 export function label(text, color = '#cfe6ff') { const t = canvas(256, 48, g => { g.font = '600 26px "Saira Semi Condensed",sans-serif'; g.textAlign = 'center'; g.shadowColor = '#000'; g.shadowBlur = 6; g.fillStyle = color; g.fillText(text, 128, 32, 250); }); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false })); s.scale.set(1.1, .206, 1); return s; }
 // Box-project UVs in world units so hull textures keep one texel density on long pieces.
