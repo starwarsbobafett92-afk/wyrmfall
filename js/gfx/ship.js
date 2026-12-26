@@ -19,7 +19,7 @@ function hullTex(paint, pattern) {
 }
 
 export function buildShip(cfg) {
-  const g = new THREE.Group(), paint = BY_ID[cfg.paint].c, [cA, cB, cC] = paint, trail = BY_ID[cfg.trail].c, nova = BY_ID[cfg.strike].c, lv = id => cfg.lv?.[id] || 1;
+  const g = new THREE.Group(), paint = cfg.paintc || BY_ID[cfg.paint].c, [cA, cB, cC] = paint, trail = BY_ID[cfg.trail].c, nova = BY_ID[cfg.strike].c, lv = id => cfg.lv?.[id] || 1;
   const hull = lam(hullTex(paint, cfg.pattern)), trim = flat(cB), acc = flat(cC), dark = flat('#23272e'), metal = flat('#7d8791'), glass = new THREE.MeshPhongMaterial({ color: '#0d2233', emissive: '#123d5c', shininess: 120, specular: '#bfe6ff', flatShading: true });
   const win = lit('#ffe7a8', 1.1), anim = [], flames = [], muzzles = []; const P = (geo, mat, ...a) => put(g, mat === hull && geo.type === 'BoxGeometry' ? worldUV(geo) : geo, mat, ...a), both = (f) => { f(1); f(-1); };
   const H = {}; // hardpoints set by the frame

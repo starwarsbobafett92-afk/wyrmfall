@@ -1,26 +1,36 @@
 // The bridge interior and the crew. Theme, command core, reactor, sensors, trinkets and trophies all change the room.
 import { THREE, put, box, cyl, cone, ball, taper, lam, flat, lit, addMat, glow, panelTex, grateTex, canvas, mix, hue, label, worldUV } from './kit.js';
-import { BY_ID, ROLE_INFO, SECTOR, ROLES } from '../data.js';
+import { BY_ID, ROLE_INFO, SECTOR, DEFAULT_LOOK, ROOM_OF } from '../data.js';
 
 export function buildCrew(c, { sit = false } = {}) {
-  const g = new THREE.Group(), [a, b] = BY_ID[c.suit].c, suit = flat(a), trim = flat(b), skinM = flat('#c49a78'), dark = flat('#22252b'), gold = flat('#d6a63a');
+  const g = new THREE.Group(), [a, b] = BY_ID[c.suit].c, suit = flat(a), trim = flat(b), K = { ...DEFAULT_LOOK(), ...c.look }, skinM = K.kind === 'droid' ? lam(panelTex(K.skin, '#22252b')) : flat(K.skin), dark = flat('#22252b'), gold = flat('#d6a63a');
   const body = new THREE.Group(); g.add(body); const robe = ['s_sand', 's_violet'].includes(c.suit);
   put(body, taper(.44, .6, .4, .56, .26), suit, 0, 1.18); put(body, box(.46, .09, .3), trim, 0, .9); put(body, box(.13, .52, .02), trim, 0, 1.2, -.145); put(body, box(.6, .13, .3), trim, 0, 1.43);
   const H = new THREE.Group(); H.position.set(0, 1.62, 0); body.add(H); put(H, taper(.23, .28, .21, .25, .25), skinM); put(H, box(.05, .035, .02), dark, .055, .02, -.128); put(H, box(.05, .035, .02), dark, -.055, .02, -.128);
-  const hair = flat('#3a2a20'); switch (c.helm) {
-    case 'h_visor': put(H, box(.26, .12, .27), trim, 0, .11, .01); put(H, box(.24, .075, .04), lit('#59d0ff', 1), 0, .03, -.13); break;
+  if (K.kind === 'droid') for (const s of [1, -1]) put(H, box(.06, .045, .02), lit('#7fe8ff', 1.4), s * .055, .02, -.133); if (K.kind === 'tusk') for (const s of [1, -1]) { put(H, cone(.018, .1, 5), flat('#efe6cf'), s * .06, -.06, -.14); put(H, box(.05, .09, .05), skinM, s * .15, .02, .01); } if (K.kind === 'fin') for (const s of [1, -1]) put(H, cone(.09, .22, 4), skinM, s * .17, .05, .03, 0, 0, -s * 1.1);
+  const hair = flat(K.hairc); switch (K.face) {
+    case 'beard': put(H, box(.2, .09, .05), hair, 0, -.085, -.115); put(H, box(.12, .08, .04), hair, 0, -.15, -.11); break; case 'scar': put(H, box(.014, .15, .012), flat('#8c3b34'), .055, .02, -.142, 0, 0, .3); break; case 'paint': for (const s of [1, -1]) put(H, box(.075, .02, .012), flat('#e0483a'), s * .06, -.035, -.135); break;
+    case 'patch': put(H, box(.075, .06, .02), dark, .055, .02, -.137); put(H, box(.255, .016, .26), dark, 0, .06, 0); break; case 'goggles': put(H, box(.24, .03, .26), dark, 0, .02, 0); for (const s of [1, -1]) put(H, cyl(.04, .04, .04, 8), lit('#ffc25a', .9), s * .058, .02, -.145, Math.PI / 2); break;
+  }
+  if (c.helm === 'h_none' || c.helm === 'h_visor' && K.hair !== 'short') switch (K.hair) {
+    case 'long': put(H, box(.27, .34, .09), hair, 0, -.05, .13); break; case 'bun': put(H, ball(.08, 1), hair, 0, .2, .1); break; case 'mohawk': put(H, taper(.03, .07, .03, .16, .3), hair, 0, .2, .02); break;
+    case 'curls': for (const [x, y, z] of [[.1, .13, -.05], [-.1, .13, -.05], [0, .18, .02], [.12, .06, .07], [-.12, .06, .07], [0, .06, .14]]) put(H, ball(.08, 0), hair, x, y, z); break;
+  }
+  switch (c.helm) {
+    case 'h_visor': put(H, box(.29, .12, .29), trim, 0, .11, .01); put(H, box(.24, .075, .04), lit('#59d0ff', 1), 0, .03, -.13); break;
     case 'h_hood': put(H, cone(.27, .5, 7), suit, 0, .12, .05, -.25); put(H, cyl(.2, .3, .2, 7, true), suit, 0, -.13, .02); break;
     case 'h_dome': put(H, ball(.22, 1), trim, 0, .03, .01); put(H, box(.27, .09, .06), lit('#ffc25a', .9), 0, .03, -.18); break;
     case 'h_crest': put(H, box(.27, .2, .29), trim, 0, .07, .01); put(H, taper(.04, .22, .04, .1, .42), flat('#c0392b'), 0, .24, .02); break;
     case 'h_horns': put(H, box(.28, .2, .3), dark, 0, .07, .01); for (const s of [1, -1]) put(H, cone(.055, .36, 5), gold, s * .19, .22, .02, -.3, 0, -s * .6); put(H, box(.22, .03, .02), lit('#ff5a3a', 1.4), 0, .03, -.15); break;
-    case 'h_tails': put(H, box(.25, .12, .27), hair, 0, .11, .01); for (const s of [1, -1]) put(H, cyl(.045, .03, .5, 5), hair, s * .14, -.14, .06, .15, 0, s * .15); break;
-    case 'h_halo': put(H, box(.25, .1, .27), gold, 0, .12, .01); { const r = put(H, new THREE.TorusGeometry(.27, .018, 5, 20), lit('#ffe28a', 1.7), 0, .12, .16); g.userData.halo = r; } break;
-    default: put(H, box(.25, .1, .27), hair, 0, .13, .01); put(H, box(.25, .2, .07), hair, 0, .03, .12);
+    case 'h_tails': put(H, box(.29, .12, .29), hair, 0, .11, .01); for (const s of [1, -1]) put(H, cyl(.045, .03, .5, 5), hair, s * .14, -.14, .06, .15, 0, s * .15); break;
+    case 'h_halo': put(H, box(.29, .1, .29), gold, 0, .12, .01); { const r = put(H, new THREE.TorusGeometry(.27, .018, 5, 20), lit('#ffe28a', 1.7), 0, .12, .16); g.userData.halo = r; } break;
+    default: if (['none', 'mohawk'].includes(K.hair)) break; put(H, box(.29, .1, .29), hair, 0, .13, .01); put(H, box(.25, .2, .07), hair, 0, .03, .12);
   }
   const arms = [1, -1].map(s => { const A = new THREE.Group(); A.position.set(s * .3, 1.42, 0); put(A, box(.14, .36, .16), suit, 0, -.17); put(A, box(.11, .32, .13), robe ? suit : trim, 0, -.45, -.03, .15); put(A, box(.09, .1, .1), dark, 0, -.64, -.06); body.add(A); return A; });
   if (robe) put(body, cyl(.24, .38, .85, 7), suit, 0, .5); const legs = [1, -1].map(s => { const L = new THREE.Group(); L.position.set(s * .12, .88, 0); const th = put(L, box(.17, .44, .19), robe ? suit : dark, 0, -.2), sh = put(L, box(.15, .44, .17), dark, 0, -.62); if (sit) { th.position.set(0, -.05, -.2); th.rotation.x = Math.PI / 2; sh.position.set(0, -.3, -.42); } body.add(L); return L; });
   if (sit) { body.position.y = -.42; arms.forEach(A => A.rotation.x = 1.05); if (robe) body.children.forEach(m => { if (m.geometry?.type === 'CylinderGeometry') m.visible = false; }); }
-  g.userData.update = t => { body.scale.y = 1 + Math.sin(t * 1.7 + a.length) * .006; H.rotation.y = Math.sin(t * .6) * .18; if (sit) arms.forEach((A, i) => A.rotation.x = 1.05 + Math.sin(t * 5 + i * 2) * .05); if (g.userData.halo) g.userData.halo.rotation.z = t; };
+  const [bw, bh] = { slim: [.86, 1.02], mid: [1, 1], broad: [1.2, 1], small: [.86, .84] }[K.build]; body.scale.set(bw, bh, bw); H.scale.set(1 / bw, 1 / bh, 1 / bw);
+  g.userData.update = t => { body.scale.y = bh + Math.sin(t * 1.7 + a.length) * .006; H.rotation.y = Math.sin(t * .6) * .18; if (sit) arms.forEach((A, i) => A.rotation.x = 1.05 + Math.sin(t * 5 + i * 2) * .05); if (g.userData.halo) g.userData.halo.rotation.z = t; };
   return g;
 }
 
@@ -44,8 +54,37 @@ export function trinket(id) {
   } g.userData.update = up; return g;
 }
 
-export const SEATS = { pilot: { p: [-1.75, 0, -2.75], eye: [-1.75, 1.5, -2.95] }, gunner: { p: [1.75, 0, -2.75], eye: [1.75, 1.5, -2.95] }, engineer: { p: [-2.6, .2, .1], eye: [-2.3, 1.95, -.1] }, comms: { p: [2.6, .2, .1], eye: [2.3, 1.95, -.1] }, captain: { p: [0, .45, 1.3], eye: [0, 2.3, .75] } };
+// The Pilot and the Captain share the bridge. Everyone else works in a room of their own.
+const OWN = { p: [0, 0, 0], eye: [0, 1.62, .1] };
+export const SEATS = { pilot: { p: [-1.75, 0, -2.75], eye: [-1.75, 1.5, -2.95] }, gunner: OWN, shields: OWN, engineer: OWN, comms: OWN, captain: { p: [0, .45, 1.3], eye: [0, 2.3, .75] } };
+const ON_BRIDGE = ['pilot', 'captain'];
+// Fire and intruders in the room you are sitting in.
+function trouble(g, ups, w, z) {
+  const fl = Array.from({ length: 7 }, (_, i) => { const f = glow(i % 2 ? '#ffb040' : '#ff5a1a', 1, .9); g.add(f); return f; }), foe = new THREE.Group(); foe.position.set(w * .5, 0, z - .4); foe.rotation.y = Math.PI * .8; const m = buildCrew({ helm: 'h_horns', suit: 's_red', look: { ...DEFAULT_LOOK(), kind: 'tusk', build: 'broad' } }); foe.add(m); g.add(foe); foe.visible = false;
+  ups.push((t, S, R) => { const k = (R?.fire || 0) / 100; fl.forEach((f, i) => { f.visible = k > 0; f.position.set((i % 2 ? 1 : -1) * w * (.55 + (i * .37 % 1) * .4), .25 + ((t * 1.3 + i * .31) % 1) * (.6 + k * 1.6), z - .8 + (i * .53 % 1) * 1.4); f.scale.setScalar((.5 + k * 1.7) * (1 - ((t * 1.3 + i * .31) % 1) * .6)); }); foe.visible = R?.foe > 0; if (foe.visible) { m.userData.update(t); foe.position.x = w * .5 + Math.sin(t * 9) * .06; foe.position.z = z - .4 + Math.sin(t * 5) * .15; } });
+}
+function buildRoom(ship, me) {
+  const g = new THREE.Group(), th = BY_ID[ship.theme].c, C = ROLE_INFO[me].color, wall = lam(panelTex(mix(th.wall, C, .14), th.trim, { rep: 1 })), low = lam(panelTex(mix(th.wall, '#000000', .3), C, { seams: 4 })), floor = lam(grateTex(th.floor, 4)), trim = flat(th.trim), dark = flat(mix(th.wall, '#000000', .7)), gl = lit(C, 1.25), metal = flat('#7d8791'), ups = [], both = f => { f(1); f(-1); }, P = (geo, mat, ...a) => put(g, mat.map && geo.type === 'BoxGeometry' ? worldUV(geo, mat === floor ? 8 : 2.2) : geo, mat, ...a);
+  const W = me === 'gunner' ? 2.6 : 3.3, D = -3.4, top = 3.3, sill = me === 'gunner' ? .55 : .95; P(box(W * 2 + 1, .2, 8), floor, 0, -.1, 0); if (me !== 'gunner') P(box(W * 2 + 1, .2, 5.4), low, 0, top, 1.2); P(box(W * 2 + 1, top, .2), wall, 0, top / 2, 3.6);
+  P(box(W * 2 + .4, sill, .3), low, 0, sill / 2, D); P(box(W * 2 + .4, .1, .5), trim, 0, sill + .04, D + .1); P(box(W * 2 + .4, .16, .16), trim, 0, top - .05, D + .1); both(s => { P(box(.2, top, 7), wall, s * (W + .3), me === 'gunner' ? top / 2 - 2.1 : top / 2, 1.9); P(box(.2, top, .2), trim, s * W, top / 2, D + .1); P(box(.2, sill, 2), low, s * (W + .3), sill / 2, -2.5); P(box(.06, .06, 6), gl, s * (W + .16), .12, .2); P(box(.14, .14, 3), trim, s * W, top - .05, -1.9); });
+  const st = new THREE.Group(); g.add(st); put(st, worldUV(taper(1.75, .66, 1.5, .5, .5), 1.6), low, 0, .34, -1.1); put(st, box(1.75, .06, .56), trim, 0, .72, -1.07, .32); const scr = put(st, new THREE.PlaneGeometry(1.5, .42), new THREE.MeshBasicMaterial({ map: screenTex(C, { gunner: 4, shields: 1, engineer: 2, comms: 0 }[me]) }), 0, .775, -1.06, -Math.PI / 2 + .32);
+  for (let i = 0; i < 8; i++) { const b = put(st, box(.05, .03, .05), lit([C, '#ffffff', '#ff5a4a'][i % 3], .9), -.7 + i * .2, .69, -.82, .32); ups.push(t => b.visible = Math.sin(t * (1 + i * .37) + i * 7) > -.6); }
+  if (me === 'gunner') { // a glass turret with the barrels right outside
+    both(s => { P(box(.08, 2.9, .08), trim, s * 1.3, 1.9, D + .25, .12, 0, s * -.12); for (let i = 0; i < 2; i++) P(cyl(.09, .15, 3.2, 7), metal, s * (1.75 + i * .4), .35 - i * .12, D - 1.4, Math.PI / 2); P(cyl(.34, .34, .9, 8), dark, s * 2, .3, D + .9, 0, 0, Math.PI / 2); for (let i = 0; i < 4; i++) P(cyl(.07, .07, .5, 6), flat('#d6a63a'), s * 2.3, .3, -.9 + i * .3, 0, 0, Math.PI / 2); }); P(new THREE.TorusGeometry(1.9, .05, 5, 28), trim, 0, 2, D + .2);
+  } else if (me === 'shields') { // twin field coils
+    both(s => { P(cyl(.5, .62, .4, 8), dark, s * 2.85, .2, -1.9); P(cyl(.5, .5, .3, 8), dark, s * 2.85, 2.95, -1.9); const rings = [0, 1, 2, 3].map(i => P(new THREE.TorusGeometry(.3, .045, 5, 18), lit(C, .9), s * 2.85, .8 + i * .52, -1.9, Math.PI / 2)), core = P(cyl(.15, .15, 2.4, 8, true), addMat(C, .5), s * 2.85, 1.6, -1.9); ups.push((t, S) => { const k = S ? S.shield / S.st.shield : 1; rings.forEach((r, i) => { r.scale.setScalar(1 + Math.sin(t * 5 + i * 1.4) * .13 * (.3 + k)); r.visible = k > i / 4; }); core.material.opacity = (S?.brace > 0 ? 1 : .15 + k * .25); core.scale.x = core.scale.z = S?.brace > 0 ? 2.4 : 1; }); });
+  } else if (me === 'engineer') { // the reactor and its pipes
+    const rc = { rx_core: '#ff9a4a', rx_twin: '#ffd05a', rx_cryo: '#a4f0ff', rx_star: '#fff2b0' }[ship.reactor]; both(s => { P(cyl(.52, .6, .5, 8), dark, s * 2.9, .25, -2.3); P(cyl(.52, .52, .4, 8), dark, s * 2.9, 2.95, -2.3); const c = P(cyl(.17, .17, 2.3, 8), lit(rc, .95), s * 2.9, 1.6, -2.3), h = P(cyl(.36, .36, 2.3, 8, true), addMat(rc, .2), s * 2.9, 1.6, -2.3); ups.push((t, S) => { const k = 1 + Math.sin(t * (3 + (S?.pow.eng || 2)) + s) * .1; c.scale.set(k, 1, k); h.material.opacity = .08 + (S?.pow.eng || 0) * .05; }); for (let i = 0; i < 3; i++) { P(cyl(.07, .07, 5, 6), i === 1 ? flat('#b8862f') : metal, s * 3.05, 1.2 + i * .45, .2, Math.PI / 2); P(cyl(.13, .13, .16, 6), dark, s * 3.05, 1.2 + i * .45, -.8 + i * .6, Math.PI / 2); } }); for (let i = 0; i < 4; i++) P(cyl(.06, .06, W * 2, 6), i % 2 ? metal : trim, 0, 3.05, -1.6 + i * .4, 0, 0, Math.PI / 2);
+  } else { // racks of receivers and a turning dish
+    both(s => { P(box(.7, 2.5, .8), dark, s * 2.65, 1.25, -1.9); for (let i = 0; i < 5; i++) { const l = P(box(.52, .08, .04), lit(i % 2 ? C : '#7fe8ff', 1.1), s * 2.62, .5 + i * .42, -1.48); ups.push(t => l.scale.x = .3 + .7 * Math.abs(Math.sin(t * (1.1 + i * .3) + i * 2 + s))); } }); const d = new THREE.Group(); d.position.set(1.5, 3.15, -2.9); g.add(d); put(d, cyl(.03, .03, .5, 5), metal, 0, .1); put(d, cone(.42, .22, 10), metal, 0, -.2, 0, Math.PI * .75); put(d, ball(.05), lit(C, 1.4), 0, -.32, .16); ups.push(t => d.rotation.y = t * .8);
+  }
+  if (ship.trinkets[0] !== 'k_none') { const o = trinket(ship.trinkets[0]); o.position.set(-1.5, sill + .1, D + .12); o.scale.setScalar(1.7); g.add(o); if (o.userData.update) ups.push(o.userData.update); }
+  trouble(g, ups, W * .8, -1.6); const lamp = new THREE.PointLight(mix(C, '#ffffff', .55), 11, 10); lamp.position.set(0, 2.8, -.6); g.add(lamp); const alarm = new THREE.PointLight('#ff2a1a', 0, 12); alarm.position.set(0, 2.6, -1.4); g.add(alarm);
+  g.userData.update = (t, dt, S) => { const R = S?.rooms?.[ROOM_OF[me]]; for (const u of ups) u(t, S, R); alarm.intensity = S && (S.hull < S.st.hull * .35 || R?.fire > 0 || R?.foe > 0) ? 11 + Math.sin(t * 7) * 11 : 0; const dead = S?.emp > 0 || S?.sys[ROOM_OF[me]] <= 0; lamp.intensity = dead ? Math.random() * 5 : 11 * (R ? .35 + R.air * .0065 : 1); scr.visible = !dead || Math.random() > .5; };
+  return g;
+}
 export function buildBridge(ship, crew = {}, me = null) {
+  if (me && !ON_BRIDGE.includes(me)) return buildRoom(ship, me);
   const g = new THREE.Group(), th = BY_ID[ship.theme].c, id = ship.theme, wall = lam(panelTex(th.wall, th.trim, { rep: 1 })), wall2 = lam(panelTex(mix(th.wall, '#000000', .25), th.trim, { seams: 4 })), floor = lam(grateTex(th.floor, 5)), deck = lam(panelTex(th.floor, th.trim, { seams: 2, rep: 2 })), trim = flat(th.trim), dark = flat(mix(th.wall, '#000000', .7)), gl = lit(th.glow, 1.25), ups = [], uvs = (geo, mat) => mat.map && geo.type === 'BoxGeometry' ? worldUV(geo, mat === floor ? 9 : 2.4) : geo, P = (geo, mat, ...a) => put(g, uvs(geo, mat), mat, ...a), both = f => { f(1); f(-1); };
   P(box(9.4, .2, 9), floor, 0, -.1, 0); P(box(3, .3, 3.4), deck, 0, .1, 1.7); P(box(2.2, .3, 2), deck, 0, .3, 1.7); P(box(2.2, .2, 2.2), deck, -2.6, .08, .3); P(box(2.2, .2, 2.2), deck, 2.6, .08, .3);
   both(s => { P(box(.3, 4.4, 5), wall, s * 4.7, 2.1, 1.9); P(box(.3, 1.05, 4.4), wall2, s * 4.6, .5, -2.6, 0, s * .12); P(box(.26, .22, 4.5), trim, s * 4.45, 1.1, -2.6, 0, s * .12); P(box(.06, .06, 8), gl, s * 4.5, .12, .2);
@@ -56,10 +95,10 @@ export function buildBridge(ship, crew = {}, me = null) {
   // the prow and the actual fitted guns are visible through the front window
   const pc = BY_ID[ship.paint].c; P(taper(6, .7, 1.2, .3, 7), flat(pc[0]), 0, -.35, -8.7); P(taper(1.4, .2, .4, .1, 6.8), flat(pc[1]), 0, .08, -8.6); both(s => { const w = ship.weapon, n = { wp_flak: 3, wp_rail: 2 }[w] || 1; for (let i = 0; i < n; i++) P(cyl(w === 'wp_lance' ? .05 : .09, .13, w === 'wp_rail' ? 3.4 : 2.2, 6), flat('#7d8791'), s * (2.5 + i * .24), .1, -7, Math.PI / 2); if (['wp_lance', 'wp_arc', 'wp_sun'].includes(w)) P(ball(.18), lit({ wp_lance: '#ff5a4a', wp_arc: '#8df1ff', wp_sun: '#ffcf5a' }[w], 1.5), s * 2.5, .1, -8.2); });
   // stations
-  const scr = []; for (const r of ROLES) {
+  const scr = []; for (const r of ON_BRIDGE) {
     const [x, y, z] = SEATS[r].p, c = ROLE_INFO[r].color, st = new THREE.Group(); st.position.set(x, y, z); g.add(st);
     put(st, box(.62, .1, .6), dark, 0, .45, .1); put(st, box(.62, .95, .12), trim, 0, .95, .42, .12); put(st, cyl(.08, .2, .42, 8), dark, 0, .22, .1); both(s => put(st, box(.09, .06, .5), dark, s * .36, .7, .05));
-    const W = r === 'captain' ? 1.25 : 1.75; put(st, worldUV(taper(W, .66, W * .85, .5, .5), 1.6), wall2, 0, .34, -.98); put(st, box(W, .06, .56), trim, 0, .72, -.95, .32); const s = put(st, new THREE.PlaneGeometry(W * .86, .42), new THREE.MeshBasicMaterial({ map: screenTex(c, { pilot: 1, gunner: 4, engineer: 2, comms: 0, captain: 3 }[r]) }), 0, .775, -.94, -Math.PI / 2 + .32); scr.push(s);
+    const W = r === 'captain' ? 1.25 : 1.75; put(st, worldUV(taper(W, .66, W * .85, .5, .5), 1.6), wall2, 0, .34, -.98); put(st, box(W, .06, .56), trim, 0, .72, -.95, .32); const s = put(st, new THREE.PlaneGeometry(W * .86, .42), new THREE.MeshBasicMaterial({ map: screenTex(c, { pilot: 1, gunner: 4, shields: 1, engineer: 2, comms: 0, captain: 3 }[r]) }), 0, .775, -.94, -Math.PI / 2 + .32); scr.push(s);
     for (let i = 0; i < 8; i++) { const b = put(st, box(.05, .03, .05), lit([c, '#ffffff', '#ff5a4a'][i % 3], .9), -W * .4 + i * W * .115, .69, -.7, .32); ups.push(t => b.visible = Math.sin(t * (1 + i * .37) + i * 7) > -.6); }
     if (crew[r] && r !== me) { const m = buildCrew(crew[r].crew, { sit: true }); m.position.z = .08; st.add(m); ups.push(m.userData.update); if (crew[r].name) { const l = label(crew[r].name, c); l.position.set(0, 1.75, .1); st.add(l); } }
   }
@@ -67,7 +106,7 @@ export function buildBridge(ship, crew = {}, me = null) {
   const holo = new THREE.Group(); holo.position.set(.2, 0, -1.7); g.add(holo); if (ship.sensor !== 'sn_dish' || ship.core === 'co_tac') { put(holo, cyl(.42, .55, .55, 8), wall2, 0, .27); put(holo, cyl(.46, .46, .05, 8), gl, 0, .56); const c = { sn_mast: '#6dff9a', sn_orb: '#59d0ff', sn_halo: '#ffe39a', sn_dish: th.glow }[ship.sensor]; const m = put(holo, ship.sensor === 'sn_orb' ? new THREE.IcosahedronGeometry(.22, 1) : ship.sensor === 'sn_halo' ? new THREE.TorusKnotGeometry(.16, .03, 40, 5) : new THREE.OctahedronGeometry(.22), new THREE.MeshBasicMaterial({ color: c, wireframe: true }), 0, .9); ups.push(t => { m.rotation.y = t; m.position.y = .9 + Math.sin(t * 2) * .03; }); }
   if (ship.core === 'co_tac') { put(holo, cyl(.8, .8, .04, 6), addMat(th.glow, .3), 0, .62); }
   if (ship.core === 'co_choir') both(s => { for (let i = 0; i < 5; i++) { const p = P(cyl(.05, .06, 1.2 + i * .32, 6), new THREE.MeshPhongMaterial({ color: '#dff3ff', emissive: th.glow, emissiveIntensity: .4, flatShading: true }), s * (1.5 + i * .22), .9 + i * .16, 3.6); ups.push(t => p.material.emissiveIntensity = .3 + .5 * Math.max(0, Math.sin(t * 2 + i))); } });
-  if (ship.core === 'co_link') for (const r of ROLES) if (r !== 'captain') { const a = new THREE.Vector3(0, .5, 1.3), b = new THREE.Vector3(...SEATS[r].p), L = a.distanceTo(b), m = P(box(.05, .02, L), addMat(ROLE_INFO[r].color, .8)); m.position.copy(a.lerp(b, .5)); m.position.y = .32; m.lookAt(b.x, .32, b.z); ups.push(t => m.material.opacity = .4 + .4 * Math.sin(t * 4 + L)); }
+  if (ship.core === 'co_link') for (const r of ON_BRIDGE) if (r !== 'captain') { const a = new THREE.Vector3(0, .5, 1.3), b = new THREE.Vector3(...SEATS[r].p), L = a.distanceTo(b), m = P(box(.05, .02, L), addMat(ROLE_INFO[r].color, .8)); m.position.copy(a.lerp(b, .5)); m.position.y = .32; m.lookAt(b.x, .32, b.z); ups.push(t => m.material.opacity = .4 + .4 * Math.sin(t * 4 + L)); }
   // reactor column beside engineering
   const rc = { rx_core: '#ff9a4a', rx_twin: '#ffd05a', rx_cryo: '#a4f0ff', rx_star: '#fff2b0' }[ship.reactor]; for (const dx of ship.reactor === 'rx_twin' ? [0, .75] : [0]) { const x = -3.95 + dx, z = 2.4; P(cyl(.36, .42, .5, 8), dark, x, .25, z); P(cyl(.36, .36, .5, 8), dark, x, 3.9, z); const core = P(ship.reactor === 'rx_star' ? ball(.3, 1) : cyl(.2, .2, 3.1, 8), lit(rc, 1.4), x, 2.1, z), h = P(cyl(.32, .32, 3.2, 8, true), addMat(rc, .25), x, 2.1, z); ups.push((t, s) => { const k = 1 + Math.sin(t * 4) * .07 + (s?.temp || 0) * .004; core.scale.set(k, ship.reactor === 'rx_star' ? k : 1, k); h.material.opacity = .2 + (s?.temp || 0) * .004; }); }
   // theme dressing
@@ -80,6 +119,6 @@ export function buildBridge(ship, crew = {}, me = null) {
   ship.trinkets.forEach((k, i) => { if (k === 'k_none') return; const o = trinket(k); o.position.set([-.55, .5, -3.2][i], .98, -4.75); o.scale.setScalar(2); g.add(o); if (o.userData.update) ups.push(o.userData.update); });
   (ship.trophies || []).forEach((sid, i) => { const s = SECTOR[sid], T = new THREE.Group(), side = i % 2 ? 1 : -1; T.position.set(side * 4.4, 3.35, .3 + Math.floor(i / 2) * 1.35); T.rotation.y = -side * Math.PI / 2; T.scale.setScalar(.3); put(T, box(2.6, 2.4, .2), dark, 0, 0, -.6); put(T, taper(.8, .5, 1.5, 1.1, 2.2), flat(mix(s.body, '#e8dfc8', .4)), 0, 0, .7); for (const q of [1, -1]) { put(T, cone(.2, 1.5, 5), flat('#e8dfc8'), q * .6, .9, -.1, -.5, 0, -q * .4); put(T, ball(.18), lit(s.glow, 1.4), q * .6, .25, .7); } g.add(T); });
   const lamp = new THREE.PointLight(th.glow, 14, 12); lamp.position.set(0, 3.5, .6); g.add(lamp); const fr = new THREE.PointLight('#cfe4ff', 5, 9); fr.position.set(0, 2.6, -3.4); g.add(fr); const alarm = new THREE.PointLight('#ff2a1a', 0, 14); alarm.position.set(0, 3.2, -1); g.add(alarm);
-  g.userData.update = (t, dt, S) => { for (const u of ups) u(t, S); const red = S && (S.hull < S.st.hull * .35 || S.threat); alarm.intensity = red ? 12 + Math.sin(t * 7) * 12 : 0; const dead = S?.emp > 0; lamp.intensity = dead ? Math.random() * 6 : 14; for (const s of scr) s.visible = !dead || Math.random() > .5; };
+  trouble(g, ups, 2.6, -1.2); g.userData.update = (t, dt, S) => { const R = S?.rooms?.[ROOM_OF[me]]; for (const u of ups) u(t, S, R); const red = S && (R?.fire > 0 || R?.foe > 0 || S.hull < S.st.hull * .35 || S.threat); alarm.intensity = red ? 12 + Math.sin(t * 7) * 12 : 0; const dead = S?.emp > 0; lamp.intensity = dead ? Math.random() * 6 : 14; for (const s of scr) s.visible = !dead || Math.random() > .5; };
   return g;
 }

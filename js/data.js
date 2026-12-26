@@ -1,38 +1,107 @@
 // All game content lives here: ship modules, relics, cosmetics, dragons, sectors.
 // Stats are additive bonuses on top of BASE (see computeStats at the bottom).
 
-export const ROLES = ['pilot', 'gunner', 'engineer', 'comms', 'captain'];
+export const ROLES = ['pilot', 'gunner', 'shields', 'engineer', 'comms', 'captain'];
 export const ROLE_INFO = {
-  pilot:    { name: 'Pilot',       key: '1', icon: '◈', color: '#5ad1ff', blurb: 'Dodge everything. Only you can see power-ups.' },
-  gunner:   { name: 'Gunner',      key: '2', icon: '✛', color: '#ff7a5a', blurb: 'Shoot rocks and dragons. Listen for where to aim.' },
-  engineer: { name: 'Engineer',    key: '3', icon: '⌁', color: '#ffd05a', blurb: 'Repair the ship and decide who gets the power.' },
-  comms:    { name: 'Comms',       key: '4', icon: '≋', color: '#d59bff', blurb: 'Scan. Only you see weak spots, so call them out.' },
-  captain:  { name: 'Captain',     key: '5', icon: '✦', color: '#9dff8a', blurb: 'Choose the course. Only you see attacks coming.' },
+  pilot:    { name: 'Pilot',       key: '1', icon: '◈', color: '#5ad1ff', blurb: 'Fly the ship. Only you can see the salvage drifting past.' },
+  gunner:   { name: 'Gunner',      key: '2', icon: '✛', color: '#ff7a5a', blurb: 'Work the guns. Every enemy hides its rooms in different places, so ask where to aim.' },
+  shields:  { name: 'Shields',     key: '3', icon: '◎', color: '#58e6c0', blurb: 'Run the shield room. Brace stops anything, but only for a second.' },
+  engineer: { name: 'Engineer',    key: '4', icon: '⌁', color: '#ffd05a', blurb: 'Keep every room alive. Power and spare parts will not stretch to all of them.' },
+  comms:    { name: 'Comms',       key: '5', icon: '≋', color: '#d59bff', blurb: 'Work the scanner. What you learn stays with you until you say it.' },
+  captain:  { name: 'Captain',     key: '6', icon: '✦', color: '#9dff8a', blurb: 'Read the star chart and give the orders. Only you see attacks coming.' },
 };
 // What each station does with the shared controls: [control, what it does, the lesson that adds it].
 export const CONTROLS = {
   pilot:    [['move', 'Fly the ship', 0], ['a', 'Roll. Nothing can hit you while rolling', 0]],
   gunner:   [['move', 'Aim, or use the mouse', 0], ['a', 'Shoot, or left click', 0], ['b', 'Torpedo, or right click. Big damage', 1]],
-  engineer: [['lr', 'Pick a department', 0], ['b', 'Send it power, taken from the others', 0], ['a', 'Hold to repair it', 0], ['ud', 'Change the shield colour', 2]],
-  comms:    [['move', 'Match your wave to the gold wave', 0], ['a', 'Tell the crew what you found', 0], ['move', 'Copy the dragon’s tune to stop its roar', 3]],
-  captain:  [['a', 'Warn the crew of an attack, or jump', 0], ['lr', 'Pick a course. In a fight, ask for power', 0], ['b', 'Call for help when the bar is full', 1]],
+  shields:  [['a', 'Brace: nothing gets through for a second', 0], ['lr', 'Change the shield colour to match the attack', 1]],
+  engineer: [['lr', 'Pick a room', 0], ['ud', 'Add or remove its power. Four bars wears it out', 0], ['a', 'Hold to put out a fire, or fix the room with a spare part', 0], ['b', 'Open the room to space. Fires and boarders die, and so does the air', 1]],
+  comms:    [['move', 'Match your wave to the gold wave', 0], ['a', 'Lock in the reading. A sloppy match gives a wrong answer', 0], ['move', 'Copy the dragon’s tune to stop its roar', 3]],
+  captain:  [['lr', 'Pick a course, a purchase or an answer', 0], ['a', 'Confirm. On the lookout page, sound the horn', 0], ['ud', 'Turn the page: lookout, star chart, shop', 0], ['b', 'Call for help when the bar is full', 1]],
 };
 export const LESSONS = [
-  { title: 'First voyage', text: 'Explore, dodge rocks and learn one job. Something is out there.' },
-  { title: 'Further out', text: 'The Gunner gets torpedoes and the Captain can call for help. Dragons learn to charge and throw rocks.' },
-  { title: 'Working together', text: 'Shield colours block attacks, and a full Crew Strike bar fires a giant blast.' },
-  { title: 'Deep space', text: 'Dragons can now roar, grab the ship and charge up a nova.' },
+  { title: 'First voyage', text: 'Cross a short stretch of space. Other ships want your cargo, and rooms that are hit can catch fire.' },
+  { title: 'Further out', text: 'Torpedoes go through shields. So do theirs. Hull breaches let the air out, and shield colours now matter.' },
+  { title: 'Working together', text: 'Enemies can board you. A full Crew Strike bar fires a giant blast.' },
+  { title: 'Deep space', text: 'Longer charts, ion guns and beams. Dragons can roar, grab the ship and charge up a nova.' },
 ];
 // Places a voyage can stop at. The Captain only gets the hint; Comms can scan for the truth.
 export const PLACES = {
-  quiet: { name: 'Quiet space',    hint: 'Nothing much',     text: 'Rocks drift past' },
+  quiet: { name: 'Quiet space',    hint: 'A warm glow',      text: 'Rocks drift past' },
+  ship:  { name: 'Hostile ship',   hint: 'Engine lights',    text: 'Somebody is waiting here' },
+  shop:  { name: 'Trading post',   hint: 'Engine lights',    text: 'Fuel, parts and repairs' },
   rocks: { name: 'Asteroid field', hint: 'Drifting shapes',  text: 'Dodge the rocks' },
   wreck: { name: 'Old wreck',      hint: 'Drifting shapes',  text: 'Salvage everywhere' },
   nest:  { name: 'Whelp nest',     hint: 'Strange noises',   text: 'Small dragons attack' },
   storm: { name: 'Ion storm',      hint: 'Strange noises',   text: 'Lightning breaks ship parts' },
   haven: { name: 'Safe harbour',   hint: 'A warm glow',      text: 'The hull repairs itself' },
-  lair:  { name: 'Dragon’s lair',  hint: 'A warm glow',      text: 'Something huge is asleep here' },
+  lair:  { name: 'The way out',    hint: 'The way out',      text: 'Something huge is waiting here' },
 };
+// The ship from above, nose to the right: [x, y, width, height] on a 10 by 5 grid, which seat works there, and the rooms next door.
+export const ROOMS = {
+  eng:  { name: 'Engines',      at: [0, 1.5, 2, 2],  role: 'engineer', by: ['oxy', 'med'] },
+  oxy:  { name: 'Life support', at: [2, .5, 2, 1.5], role: null,       by: ['eng', 'wpn'] },
+  med:  { name: 'Medbay',       at: [2, 3, 2, 1.5],  role: null,       by: ['eng', 'shd'] },
+  wpn:  { name: 'Guns',         at: [4, 0, 2, 2],    role: 'gunner',   by: ['oxy', 'sen'] },
+  shd:  { name: 'Shields',      at: [4, 3, 2, 2],    role: 'shields',  by: ['med', 'cmd'] },
+  sen:  { name: 'Scanner',      at: [6, .5, 2, 1.5], role: 'comms',    by: ['wpn', 'helm'] },
+  cmd:  { name: 'Command',      at: [6, 3, 2, 1.5],  role: 'captain',  by: ['shd', 'helm'] },
+  helm: { name: 'Helm',         at: [8, 1.5, 2, 2],  role: 'pilot',    by: ['sen', 'cmd'] },
+};
+export const ROOM_OF = Object.fromEntries(Object.entries(ROOMS).filter(([, r]) => r.role).map(([k, r]) => [r.role, k]));
+// Enemy ships. hull and shield are multiples of the usual size; atk is what they do besides shooting.
+export const FOES = {
+  reaver: { name: 'Reaver cutter', hull: .9,  shield: .5,  atk: ['volley', 'board', 'volley'],  frame: 'fr_sparrow', paint: ['#5a2420', '#2a2326', '#ff7a3a'], weapon: 'wp_flak', glow: '#ff7a3a' },
+  toll:   { name: 'Toll barge',    hull: 1.35, shield: .7, atk: ['missile', 'volley', 'missile'], frame: 'fr_halberd', paint: ['#59603a', '#33352a', '#ffd05a'], weapon: 'wp_rail', glow: '#ffd05a' },
+  choir:  { name: 'Choir spire',   hull: .85, shield: 1.3, atk: ['beam', 'ion', 'volley'],       frame: 'fr_mantle', paint: ['#3c3560', '#251f3d', '#9fd8ff'], weapon: 'wp_arc', glow: '#9fd8ff' },
+};
+export const FOE_ROOM = { wpn: 'Guns', shd: 'Shields', eng: 'Engines', helm: 'Helm', cargo: 'Cargo' };
+export const FOE_AT = { head: 'Bow', chest: 'Middle', wingL: 'Top', wingR: 'Underside', tail: 'Stern' };
+export const GOODS = { hull: { name: 'Hull repair', text: '+20% hull' }, fuel: { name: 'Fuel', text: '+1 jump' }, parts: { name: 'Spare parts', text: '+2 parts' }, torps: { name: 'Torpedoes', text: '+2 torpedoes' } };
+// Who a character was before joining: a head start in one skill and a knack that helps with some decisions.
+export const SKILLS = {
+  fly:     { name: 'Flying',      role: 'pilot',    text: 'Faster ship, quicker rolls' },
+  guns:    { name: 'Gunnery',     role: 'gunner',   text: 'Guns heat up more slowly' },
+  ward:    { name: 'Shielding',   role: 'shields',  text: 'Brace holds longer' },
+  tech:    { name: 'Engineering', role: 'engineer', text: 'Each spare part repairs more' },
+  signals: { name: 'Signals',     role: 'comms',    text: 'The scanner forgives more' },
+  command: { name: 'Command',     role: 'captain',  text: 'Sees attacks sooner' },
+};
+export const ORIGINS = {
+  smuggler: { name: 'Smuggler',        skill: 'fly',     text: 'You know every quiet route and most of the bribes.' },
+  hunter:   { name: 'Whelp hunter',    skill: 'guns',    text: 'You grew up shooting things that breathe fire.' },
+  warden:   { name: 'Gate warden',     skill: 'ward',    text: 'You held a door once. Nobody else was left to.' },
+  salvager: { name: 'Salvager',        skill: 'tech',    text: 'You can take a wreck apart with one spanner.' },
+  listener: { name: 'Deep listener',   skill: 'signals', text: 'You spent ten years alone with a radio.' },
+  exile:    { name: 'Exiled officer',  skill: 'command', text: 'You gave one bad order. You remember all of it.' },
+};
+export const MAX_RANK = 5;
+export const skillPoints = level => level + 2;
+export const ranks = c => Object.fromEntries(Object.keys(SKILLS).map(k => [k, Math.min(MAX_RANK, (c?.skills?.[k] || 0) + (ORIGINS[c?.origin]?.skill === k ? 1 : 0))]));
+// How a character looks. Every option is free.
+export const LOOKS = {
+  kind:  { name: 'People', opts: [['human', 'Human'], ['tusk', 'Tusker'], ['fin', 'Finfolk'], ['droid', 'Android']] },
+  skin:  { name: 'Skin', colors: ['#f0c9a4', '#d9a57c', '#c49a78', '#9a6a48', '#6b452e', '#46301f', '#6fa58b', '#7f86c9', '#b9c3cc'] },
+  hair:  { name: 'Hair', opts: [['short', 'Short'], ['none', 'Shaved'], ['long', 'Long'], ['bun', 'Bun'], ['mohawk', 'Mohawk'], ['curls', 'Curls']] },
+  hairc: { name: 'Hair colour', colors: ['#3a2a20', '#15131a', '#8a5a2c', '#d8b25a', '#b8432a', '#c9ccd2', '#3f7fb8', '#8d4fb0', '#4f9a5a'] },
+  face:  { name: 'Face', opts: [['plain', 'Plain'], ['beard', 'Beard'], ['scar', 'Scar'], ['paint', 'War paint'], ['patch', 'Eye patch'], ['goggles', 'Goggles']] },
+  build: { name: 'Build', opts: [['slim', 'Slim'], ['mid', 'Average'], ['broad', 'Broad'], ['small', 'Small']] },
+};
+export const DEFAULT_LOOK = () => ({ kind: 'human', skin: '#c49a78', hair: 'short', hairc: '#3a2a20', face: 'plain', build: 'mid' });
+// Choices that come up while exploring. Comms hears the message, the Captain only sees the answers.
+// Each answer: [label, skill that helps, how hard, what happens if it works, what happens if it does not].
+const T = (id, heard, ...a) => ({ id, heard, a });
+export const TALES = [
+  T('distress', 'A child’s voice: “Our engine is dead. Please hurry.” The signal repeats every nine seconds exactly.', ['Go and help', 'signals', 11, ['The family is real. They give you their spare parts.', { parts: 3 }], ['It was a recording. Whelps pour out of the hull.', { whelps: 5 }]], ['Keep flying', 'command', 5, ['You will never know.', {}], ['You will never know. The crew is quiet for a while.', { sync: -40 }]]),
+  T('toll', 'A rough voice: “Nice ship. Leaving costs scrap. Staying costs more.” You hear three engines.', ['Pay them', 'command', 6, ['They let you pass, and sell you a tip.', { scrap: -40, jump: 40 }], ['They take the money and shoot anyway.', { scrap: -60, hull: -.12 }]], ['Run for it', 'fly', 13, ['You lose them in the dust.', { jump: 50 }], ['They hit the engines on the way out.', { sys: 'eng', dmg: 55 }]]),
+  T('trader', 'A cheerful voice: “Fresh torpedoes, slightly used!” Something is ticking behind him.', ['Buy some', 'guns', 9, ['Good stock at a fair price.', { scrap: -30, torps: 3 }], ['One goes off in the loading bay.', { sys: 'wpn', dmg: 60 }]], ['Say no', 'command', 3, ['He shrugs and drifts off.', {}], ['He curses your ship at length.', {}]]),
+  T('beacon', 'An old Watch beacon: “Do not wake it. Do not wake it.” Under the words, very slow breathing.', ['Search the beacon', 'tech', 12, ['There is a sealed crate inside.', { cache: 1 }], ['The breathing stops. Then engines start.', { ambush: 1 }]], ['Leave it alone', 'command', 2, ['You drift away with the lights off.', {}], ['You drift away with the lights off.', {}]]),
+  T('mutiny', 'A tired voice: “We locked our captain in the hold. Take her or she goes out of the door.” Someone is laughing.', ['Take her aboard', 'command', 10, ['She knows these ships. She fixes yours.', { heal: 45 }], ['She was right to be locked up.', { sys: 'sen', dmg: 60, parts: -1 }]], ['Not our problem', 'signals', 4, ['The channel goes dead.', {}], ['They sell your position to a gunship.', { ambush: 1 }]]),
+  T('choir', 'Dozens of voices singing one note. Your instruments all lean towards it.', ['Follow the song', 'signals', 13, ['It leads to a quiet place where the hull mends itself.', { hull: .25 }], ['It was a lure. A ship decloaks.', { ambush: 1 }]], ['Turn the radio off', 'tech', 6, ['Silence. Then the stars look normal again.', {}], ['The song has already burned out the scanner.', { sys: 'sen', dmg: 50 }]]),
+  T('derelict', 'No voice, only a door opening and closing. The ship’s name matches yours.', ['Strip it for parts', 'tech', 10, ['Everything fits perfectly. Nobody likes that.', { parts: 3 }], ['The door closes behind the salvage arm.', { parts: -2, sys: 'shd', dmg: 40 }]], ['Fire on it', 'guns', 8, ['It burns for a long time.', { scrap: 60 }], ['The blast catches you too.', { hull: -.15 }]]),
+  T('yield', 'Their captain, breathing hard: “Enough! Take the hold and let us go.” Behind the voice, tools are hammering.', ['Accept', 'command', 8, ['They dump their cargo and limp away.', { scrap: 45, parts: 1, end: 1 }], ['They were only buying time to repair.', { rally: 1 }]], ['Finish them', 'guns', 1, ['The channel closes.', {}], ['The channel closes.', {}]]),
+  T('refugees', 'Many voices at once. One says: “It is behind us. Can you slow it down?”', ['Stand and wait for it', 'guns', 9, ['They hand over all their torpedoes before they go.', { torps: 4, ambush: 1 }], ['They were not exaggerating. A warship is right behind them.', { ambush: 1 }]], ['Escort them out', 'fly', 11, ['They share what they have.', { parts: 2, scrap: 40 }], ['You take the hits meant for them.', { hull: -.18 }]]),
+];
 export const PART_NAME = { head: 'HEAD', chest: 'CHEST', wingL: 'LEFT WING', wingR: 'RIGHT WING', tail: 'TAIL' };
 
 export const RARITY = {
@@ -53,7 +122,9 @@ export const SYSTEMS = {
   eng: { name: 'Engines', hint: 'Rolls and jumps recharge faster' },
   shd: { name: 'Shields', hint: 'Shields refill faster' },
   wpn: { name: 'Guns', hint: 'Cool faster, hit harder' },
-  sen: { name: 'Comms', hint: 'Faster scans, earlier warnings' },
+  sen: { name: 'Scanner', hint: 'Easier scans, earlier warnings' },
+  oxy: { name: 'Life support', hint: 'Makes the air' },
+  med: { name: 'Medbay', hint: 'Heals the crew' },
 };
 
 const ITEMS_LIST = [];
@@ -66,7 +137,7 @@ export const SLOTS = {
 };
 export const SLOT_HELP = {
   frame: 'How much damage the ship can take', engine: 'How fast the ship flies and rolls', weapon: 'How hard the guns hit', heavy: 'How big the torpedo blasts are',
-  shield: 'How much the shields can soak up', sensor: 'How fast Comms finds weak spots', core: 'How soon the captain can call for help', reactor: 'How much power there is to share',
+  shield: 'How much the shields can soak up', sensor: 'How clear the scanner is', core: 'How soon the captain can call for help', reactor: 'How much power there is to share',
 };
 const mod = (slot, rows) => rows.forEach(r => ITEMS_LIST.push({ cat: 'module', slot, ...r }));
 mod('frame', [
@@ -301,6 +372,10 @@ export const ATTACKS = {
   roar:    { name:'ROAR', wind:7, act:.8 },
   grapple: { name:'GRAB',  wind:3, act:10 },
   nova:    { name:'NOVA BLAST',     wind:10, act:1 },
+  beam:    { name:'CUTTING BEAM', wind:4, act:2.2 },
+  missile: { name:'MISSILE', wind:3, act:.6 },
+  board:   { name:'BOARDING POD', wind:3.2, act:.6 },
+  ion:     { name:'ION SHOT', wind:2.8, act:.6 },
 };
 export const LANES = { L:'LEFT', R:'RIGHT', U:'TOP', D:'BOTTOM', C:'MIDDLE' };
 export const FIELD = { x: 26, y: 14 };
@@ -322,7 +397,7 @@ export const FEATS = [
   { id:'collector',name:'Curator',          text:'Own 40 collectibles', scrap:600 },
   { id:'hoarder', name:'Dragon-Sized Hoard',text:'Own 90 collectibles', scrap:2000 },
   { id:'all6',    name:'Wyrmfall',          text:'Defeat all six dragons', scrap:2500 },
-  { id:'threat5', name:'Asking for Trouble',text:'Win at threat 5 or higher', scrap:1200 },
+  { id:'threat5', name:'Asking for Trouble',text:'Win in chapter three or later', scrap:1200 },
   { id:'set',     name:'The Whole Story',   text:'Complete a relic set', scrap:1000 },
   { id:'allroles',name:'Any Chair Will Do', text:'Win from every station', scrap:800 },
 ];
@@ -330,9 +405,9 @@ export const FEATS = [
 export const DEFAULT_SHIP = () => ({ name:'Lantern', frame:'fr_lantern', engine:'en_twin', weapon:'wp_pulse', heavy:'hv_std', shield:'sh_basic',
   sensor:'sn_dish', core:'co_basic', reactor:'rx_core', paint:'p_academy', pattern:'pt_stripe', trail:'t_blue', theme:'th_steel', strike:'b_azure',
   trinkets:['k_mug','k_none','k_none'], lv:{}, trophies:[] });
-export const DEFAULT_CREW = () => ({ helm:'h_visor', suit:'s_cadet', relics:[null,null,null] });
+export const DEFAULT_CREW = () => ({ helm:'h_visor', suit:'s_cadet', relics:[null,null,null], look: DEFAULT_LOOK(), origin:'salvager', skills:{} });
 
-const BASE = { hull:100, shield:60, regen:2, speed:1, dmg:1, cool:1, torp:1, torpMax:4, pips:8, repair:1, scan:1, warn:0, luck:0, sync:1,
+const BASE = { hull:100, shield:60, regen:2, speed:1, dmg:1, cool:1, torp:1, torpMax:4, pips:10, repair:1, scan:1, warn:0, luck:0, sync:1,
   crit:0, res:0, resolve:1, salvage:0, roll:1, song:0 };
 export const STAT_TEXT = {
   hull:v=>`${sg(v)} hull`, shield:v=>`${sg(v)} shields`, regen:v=>`shields refill faster`, speed:v=>`${pc(v)} speed`, dmg:v=>`${pc(v)} gun damage`,
@@ -367,7 +442,7 @@ export function computeStats(ship, crews = []) {
     for (const r of c.relics || []) if (BY_ID[r]?.cat === 'relic') put(BY_ID[r].s);
     for (const s of c.sets || []) if (SETS[s] && !seen.has(s)) { seen.add(s); put(SETS[s].bonus); }
   }
-  st.res = Math.min(.5, st.res); st.pips = Math.min(14, Math.round(st.pips)); st.torpMax = Math.round(st.torpMax);
+  st.res = Math.min(.5, st.res); st.pips = Math.min(16, Math.round(st.pips)); st.torpMax = Math.round(st.torpMax);
   st.weapon = BY_ID[ship.weapon].w;
   return st;
 }
@@ -384,6 +459,9 @@ export function cleanProfile(p = {}) {
   ship.trophies = SECTORS.map(x => x.id).filter(id => Array.isArray(s.trophies) && s.trophies.includes(id));
   const crew = {}; for (const k of ['helm', 'suit']) crew[k] = pick(c[k], i => i.cat === k, dc[k]);
   crew.relics = [...new Set([0, 1, 2].map(i => pick(c.relics?.[i], x => x.cat === 'relic', null)).filter(Boolean))];
+  crew.look = DEFAULT_LOOK(); for (const [k, L] of Object.entries(LOOKS)) { const v = c.look?.[k]; if (L.colors ? L.colors.includes(v) : L.opts.some(o => o[0] === v)) crew.look[k] = v; }
+  crew.origin = Object.hasOwn(ORIGINS, c.origin) ? c.origin : 'salvager'; crew.skills = {}; let left = skillPoints(Math.min(999, Math.max(0, Math.floor(Number(p.level)) || 0)));
+  for (const k in SKILLS) { const v = Math.min(MAX_RANK, left, Math.max(0, Math.floor(Number(c.skills?.[k])) || 0)); if (v) { crew.skills[k] = v; left -= v; } }
   const sets = Object.keys(SETS).filter(k => Array.isArray(p.sets) && p.sets.includes(k));
   const owned = {}; for (const i of ITEMS) if (i.cat === 'module' && p.owned && Object.hasOwn(p.owned, i.id)) owned[i.id] = Math.min(3, Math.max(1, Math.floor(Number(p.owned[i.id])) || 1));
   return { owned, name: cleanText(p.name, 16, 'Cadet'), level: Math.min(999, Math.max(0, Math.floor(Number(p.level)) || 0)), ship, crew, sets };
